@@ -48,6 +48,7 @@ Built in **Zed** using its built-in AI agent for pair-programming. **ElevenLabs 
 - **Visual intro:** Comic panels generated via Gemini/Imagen/Veo using the prompt pack at `prompts/visual-intro-prompt.md`. Avoids hand-drawing in hackathon time.
 - **Easter eggs:** Apartment dressing references real serial killers (Nannie Doss for Margaret, BTK polaroids, Dahmer freezer, Ed Gein jars, Belle Gunness "Suitors" tape, Jack the Ripper letter) — designed to fuel pause-and-zoom comments on the demo video.
 - **Reference design doc:** `docs/superpowers/specs/2026-04-26-apartment-4b-design.md` (committed) — full plot, tape chain, viral video beat sheet.
+- **Build approach:** **Forking existing starter codebases is encouraged.** R3F first-person templates, ElevenLabs sample apps, and horror-game starter repos on GitHub are all fair game. Faster to ship, fewer bugs, more time for polish.
 
 ## Constraints
 
@@ -69,6 +70,8 @@ Built in **Zed** using its built-in AI agent for pair-programming. **ElevenLabs 
 | Comic-panel intro over animated cutscene | Generatable via AI image tools, fits Pigpen webtoon tone, cheap to iterate | — Pending |
 | 6 tapes (Tape 7 folded into Tape 6) | Cuts a Tape that didn't earn its scope; same payoff in fewer parts | — Pending |
 | Use Sketchfab/Mixamo/Poly Haven for 3D assets (CC-BY/CC0) | Industry-standard, legal, frees time for audio + puzzle polish | — Pending |
+| Fork existing R3F/horror starter codebases instead of scaffolding from scratch | Saves hackathon hours, fewer bugs, more time for polish | — Pending |
+| Use Quality model profile (Opus on heavy agents) | Better first-pass work = less rework = fewer total tokens | — Pending |
 
 ---
 *Last updated: 2026-04-26 after initialization*
