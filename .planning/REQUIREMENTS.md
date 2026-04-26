@@ -97,19 +97,48 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01, AUDIO-10, INFRA-02 | Phase 1 | Pending |
-| GAME-01, GAME-02, GAME-03, GAME-05, GAME-06, VIS-02, VIS-04 | Phase 2 | Pending |
-| AUDIO-01, AUDIO-02, AUDIO-03, CONT-03 | Phase 3 | Pending |
-| AUDIO-04, AUDIO-06, AUDIO-08, AUDIO-09, GAME-04, VIS-05 | Phase 4 | Pending |
-| GAME-07, CONT-01, CONT-02, AUDIO-07, VIS-06, VIS-08 | Phase 5 | Pending |
-| GAME-08, AUDIO-05, VIS-01, VIS-07 | Phase 6 | Pending |
-| VIS-03, INFRA-03, DEL-01, DEL-02, DEL-03 | Phase 7 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| AUDIO-10 | Phase 1 | Pending |
+| GAME-01 | Phase 2 | Pending |
+| GAME-02 | Phase 2 | Pending |
+| GAME-03 | Phase 2 | Pending |
+| GAME-05 | Phase 2 | Pending |
+| GAME-06 | Phase 2 | Pending |
+| VIS-02 | Phase 2 | Pending |
+| VIS-04 | Phase 2 | Pending |
+| AUDIO-01 | Phase 3 | Pending |
+| AUDIO-02 | Phase 3 | Pending |
+| AUDIO-03 | Phase 3 | Pending |
+| CONT-03 | Phase 3 | Pending |
+| GAME-04 | Phase 4 | Pending |
+| AUDIO-04 | Phase 4 | Pending |
+| AUDIO-06 | Phase 4 | Pending |
+| AUDIO-08 | Phase 4 | Pending |
+| AUDIO-09 | Phase 4 | Pending |
+| VIS-05 | Phase 4 | Pending |
+| GAME-07 | Phase 5 | Pending |
+| CONT-01 | Phase 5 | Pending |
+| CONT-02 | Phase 5 | Pending |
+| AUDIO-07 | Phase 5 | Pending |
+| VIS-06 | Phase 5 | Pending |
+| VIS-08 | Phase 5 | Pending |
+| GAME-08 | Phase 6 | Pending |
+| AUDIO-05 | Phase 6 | Pending |
+| VIS-01 | Phase 6 | Pending |
+| VIS-07 | Phase 6 | Pending |
+| VIS-03 | Phase 7 | Pending |
+| INFRA-03 | Phase 7 | Pending |
+| DEL-01 | Phase 7 | Pending |
+| DEL-02 | Phase 7 | Pending |
+| DEL-03 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 31 total
 - Mapped to phases: 31
 - Unmapped: 0 ✓
+- Phase 0 (Setup & Schedule) is preparatory — no v1 requirements directly mapped
 
 ---
 *Requirements defined: 2026-04-26*
-*Last updated: 2026-04-26 after initial definition*
+*Last updated: 2026-04-26 after roadmap creation (per-requirement traceability)*
