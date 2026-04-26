@@ -1,0 +1,170 @@
+:root {
+  --color-bg: #050505;
+  --color-bone: #d8d2c2;
+  --color-amber: #a0763a;
+  --color-sepia: #7c5a3f;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+  background: var(--color-bg);
+  color: var(--color-bone);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+#root {
+  position: relative;
+}
+
+canvas {
+  display: block;
+  outline: none;
+}
+
+/* Start screen */
+.start-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: radial-gradient(ellipse at center, #0a0a0a 0%, #000 100%);
+  z-index: 100;
+  cursor: pointer;
+  user-select: none;
+}
+
+.start-screen h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  letter-spacing: 0.4em;
+  font-weight: 400;
+  color: var(--color-bone);
+  text-shadow: 0 0 20px rgba(160, 118, 58, 0.3);
+}
+
+.start-screen .tagline {
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  color: var(--color-sepia);
+  text-transform: uppercase;
+}
+
+.start-screen .cta {
+  margin-top: 2rem;
+  padding: 0.75rem 2rem;
+  border: 1px solid var(--color-sepia);
+  letter-spacing: 0.3em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--color-bone);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.start-screen .cta:hover {
+  background: var(--color-sepia);
+  color: var(--color-bg);
+}
+
+.start-screen .hint {
+  position: absolute;
+  bottom: 2rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: #555;
+  text-transform: uppercase;
+}
+
+/* Crosshair / interact prompt */
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: rgba(216, 210, 194, 0.6);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.interact-prompt {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: var(--color-bone);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Subtitle overlay */
+.subtitle {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 70%;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--color-bone);
+  text-shadow:
+    0 0 6px #000,
+    0 2px 4px #000;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Pause overlay */
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 50;
+}
+
+.pause-overlay .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
+.pause-overlay button {
+  padding: 0.6rem 1.5rem;
+  border: 1px solid var(--color-sepia);
+  background: transparent;
+  color: var(--color-bone);
+  letter-spacing: 0.2em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pause-overlay button:hover {
+  background: var(--color-sepia);
+}
