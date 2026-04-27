@@ -29,24 +29,24 @@ const PANELS: Panel[] = [
   {
     img: e1,
     audio: audio1,
-    caption: "Mrs. Hollis? It's me from downstairs. I heard the noise. Are you in here?",
+    caption: "Joe slowly opened the door to apartment 4B. Suddenly, the door slammed shut behind him.",
     endSfx: doorSlam,
   },
   {
     img: e2,
     audio: audio2,
-    caption: "Hey… hello? Is somebody here? The door — the door just slammed shut. Is anyone there?",
+    caption: "Hey? Is anyone here? Can you hear me?",
   },
   {
     img: e3,
     audio: audio3,
-    caption: "Oh god. Mrs. Hollis. No, no, no… please tell me you're— Mrs. Hollis?",
+    caption: "What… what on earth! I hope I'm dreaming. I need to get out of this place.",
     heartbeat: true,
   },
   {
     img: e4,
     audio: audio4,
-    caption: "Come on. Come on! It's locked. Looks like it's locked from the outside. I need to find a way out.",
+    caption: "The door is locked. I need to find the key and get out of here.",
     heartbeat: true,
   },
 ];

@@ -27,14 +27,14 @@ interface Panel {
 }
 
 const PANELS: Panel[] = [
-  { img: img1, audio: a1, caption: "They built this place in the seventies. Most of the apartments are empty now." },
-  { img: img2, audio: a2, caption: "It started raining sometime around midnight. I never noticed it begin." },
-  { img: img3, audio: a3, caption: "I had too much to drink tonight." },
-  { img: img4, audio: a4, caption: "It was just past one when I lost the thread." },
-  { img: img5, audio: a5, caption: "I came home. I fell on the couch. I don't remember falling asleep." },
+  { img: img1, audio: a1, caption: "Joe had been living alone in apartment 3B for almost six months. As far as he knew, the rest of the building was empty." },
+  { img: img2, audio: a2, caption: "It started raining sometime around midnight. Joe didn't notice it begin." },
+  { img: img3, audio: a3, caption: "He had been drinking at home all night. He always did, on Tuesdays." },
+  { img: img4, audio: a4, caption: "By one in the morning, he had lost the thread of the night entirely." },
+  { img: img5, audio: a5, caption: "He could not even remember falling asleep on the couch." },
   { img: img6, audio: a6, caption: "Then it was two." },
   { img: img7, audio: a7, caption: "" }, // scream — no caption
-  { img: img8, audio: a8, caption: "Wait… where's my phone? I can't find it anywhere. The lighter was the only thing within reach." },
+  { img: img8, audio: a8, caption: "When he woke, his phone was nowhere. The lighter on the coffee table was the only thing within reach." },
 ];
 
 const PANEL_FALLBACK_MS = 4500;
