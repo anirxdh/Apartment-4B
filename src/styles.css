@@ -44,8 +44,44 @@ canvas {
   gap: 1.5rem;
   background: radial-gradient(ellipse at center, #0a0a0a 0%, #000 100%);
   z-index: 100;
-  cursor: pointer;
   user-select: none;
+  /* Custom cursor — processed lighter PNG (transparent bg).
+     Original art credit in CREDITS.md. */
+  cursor: url("/lighter-cursor.png") 32 8, pointer;
+}
+
+.start-screen *,
+.start-screen button {
+  /* Inherit the lighter cursor everywhere — including over the button */
+  cursor: inherit;
+}
+
+.start-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.start-bg-darken {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.96) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Make sure all the actual UI sits above the video + darken layer */
+.start-screen .tagline,
+.start-screen .title-row,
+.start-screen .hold-cta,
+.start-screen .hint {
+  position: relative;
+  z-index: 2;
 }
 
 .start-screen h1 {
@@ -56,11 +92,65 @@ canvas {
   text-shadow: 0 0 20px rgba(160, 118, 58, 0.3);
 }
 
+/* ---- Title fade-in + hanging-4B animation ---- */
+.start-screen .title-row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4em;
+  white-space: nowrap;
+  position: relative;
+  /* Allow the pin + swinging 4B some headroom */
+  padding-top: 0.4em;
+}
+
+.start-screen .title-apt {
+  display: inline-block;
+  opacity: 0;
+  animation: titleFade 1s ease-out 0.3s forwards;
+}
+
+.start-screen .title-4b {
+  display: inline-block;
+  position: relative;
+  opacity: 0;
+  animation: titleFade 0.5s ease-out 0s forwards;
+}
+
+.start-screen .title-pin {
+  /* Pin is invisible — purely a logical pivot anchor */
+  display: none;
+}
+
+@keyframes titleFade {
+  from { opacity: 0; transform: translateY(0.3em); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Initial drop — the "4B" hinges down dramatically from upright (0°),
+   overshoots, then settles into its hanging tilt as the heavier "4"
+   pulls the unit far to the left. */
+@keyframes hangDrop {
+  0%   { transform: rotate(0deg); }
+  35%  { transform: rotate(-32deg); }
+  60%  { transform: rotate(-14deg); }
+  80%  { transform: rotate(-26deg); }
+  100% { transform: rotate(-20deg); }
+}
+
+/* Perpetual swinging — wide pendulum arc oscillating around the
+   heavy-left rest position. */
+@keyframes hangSwing {
+  0%, 100% { transform: rotate(-26deg); }
+  50%      { transform: rotate(-12deg); }
+}
+
 .start-screen .tagline {
   font-size: 0.9rem;
   letter-spacing: 0.2em;
   color: var(--color-sepia);
   text-transform: uppercase;
+  opacity: 0;
+  animation: titleFade 0.5s ease-out 0s forwards;
 }
 
 .start-screen .cta {
@@ -81,6 +171,64 @@ canvas {
   color: var(--color-bg);
 }
 
+/* Hold-to-Enter button */
+.start-screen .hold-cta {
+  position: relative;
+  margin-top: 2rem;
+  padding: 0.85rem 2.5rem;
+  border: 1px solid var(--color-sepia);
+  background: transparent;
+  color: var(--color-bone);
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+  overflow: hidden;
+  min-width: 240px;
+  opacity: 0;
+  animation: titleFade 0.5s ease-out 0s forwards;
+}
+
+.start-screen .hold-cta .cta-label {
+  position: relative;
+  z-index: 2;
+}
+
+.start-screen .hold-cta .cta-progress {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--color-sepia) 0%,
+    var(--color-amber) 100%
+  );
+  width: var(--hold-pct, 0%);
+  z-index: 1;
+  box-shadow: 0 0 20px rgba(160, 118, 58, 0.4);
+}
+
+.start-screen .hold-cta:hover {
+  border-color: var(--color-amber);
+}
+
+.start-screen .cta-pre {
+  margin-top: 2rem;
+  padding: 0.75rem 2rem;
+  border: 1px solid var(--color-sepia);
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: var(--color-bone);
+  background: transparent;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.start-screen.pre-stage {
+  cursor: pointer;
+}
+
 .start-screen .hint {
   position: absolute;
   bottom: 2rem;
@@ -88,6 +236,31 @@ canvas {
   letter-spacing: 0.15em;
   color: #555;
   text-transform: uppercase;
+  opacity: 0;
+  animation: titleFade 0.5s ease-out 0s forwards;
+}
+
+/* Click-to-lock hint */
+.lock-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--color-sepia);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--color-bone);
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 11;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
 }
 
 /* Crosshair / interact prompt */
@@ -115,6 +288,118 @@ canvas {
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   z-index: 10;
+}
+
+/* Controls hint (bottom-right) */
+.controls-hint {
+  position: absolute;
+  bottom: 1.2rem;
+  right: 1.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: #888;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 10;
+  text-shadow: 0 0 4px #000;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.controls-hint .lighter-state {
+  color: var(--color-amber);
+  font-weight: bold;
+}
+
+.controls-hint .lighter-state.off {
+  color: #444;
+}
+
+/* Scene transition fade-to-black */
+.transition-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 700ms ease-in-out;
+}
+
+.transition-overlay.active {
+  opacity: 1;
+}
+
+/* Lighter fuel bar — thin track at top */
+.lighter-battery {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.lighter-battery-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.35em;
+  color: #888;
+  text-transform: uppercase;
+  text-shadow: 0 0 4px #000;
+}
+
+.lighter-battery-track {
+  width: 220px;
+  height: 4px;
+  background: rgba(40, 30, 20, 0.7);
+  border: 1px solid #2a2018;
+  overflow: hidden;
+}
+
+.lighter-battery-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5a3818 0%, #a0763a 50%, #ffb070 100%);
+  transition: width 0.18s linear, background 0.4s ease;
+  box-shadow: 0 0 8px rgba(160, 118, 58, 0.4);
+}
+
+.lighter-battery-fill.critical {
+  background: linear-gradient(90deg, #5a1010 0%, #b02828 50%, #ff5050 100%);
+  animation: batteryCriticalPulse 0.6s ease-in-out infinite;
+}
+
+@keyframes batteryCriticalPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(176, 40, 40, 0.6); }
+  50%      { opacity: 0.5; box-shadow: 0 0 14px rgba(255, 80, 80, 0.9); }
+}
+
+/* Persistent guidance — styled like a subtitle, bottom-center */
+.guidance-banner {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 70%;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--color-bone);
+  text-shadow:
+    0 0 6px #000,
+    0 2px 4px #000;
+  pointer-events: none;
+  z-index: 9;
+  font-style: italic;
+  animation: bannerPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes bannerPulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
 }
 
 /* Subtitle overlay */
@@ -167,4 +452,471 @@ canvas {
 
 .pause-overlay button:hover {
   background: var(--color-sepia);
+}
+
+/* ============================================================
+   Puzzle modal (ComboLock)
+   ============================================================ */
+.puzzle-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+
+.puzzle-card {
+  background: #0a0a0a;
+  border: 1px solid var(--color-sepia);
+  padding: 2rem 2.5rem;
+  max-width: 440px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(160, 118, 58, 0.2);
+}
+
+.puzzle-card.shake {
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(12px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+.puzzle-title {
+  font-size: 1.3rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 0.5rem;
+  color: var(--color-bone);
+  text-transform: uppercase;
+}
+
+.puzzle-hint {
+  font-size: 0.85rem;
+  color: var(--color-sepia);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.puzzle-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background: #050505;
+  border: 1px solid var(--color-sepia);
+  color: var(--color-bone);
+  font-family: inherit;
+  font-size: 1.4rem;
+  text-align: center;
+  letter-spacing: 0.4em;
+  text-transform: lowercase;
+  margin-bottom: 1.2rem;
+  outline: none;
+}
+
+.puzzle-input:focus {
+  border-color: var(--color-amber);
+}
+
+.puzzle-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+}
+
+.puzzle-btn {
+  padding: 0.55rem 1.4rem;
+  border: 1px solid var(--color-sepia);
+  background: transparent;
+  color: var(--color-bone);
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.puzzle-btn:hover {
+  background: var(--color-sepia);
+}
+
+.puzzle-btn.ghost {
+  border-color: #444;
+  color: #888;
+}
+
+/* Color matcher puzzle */
+.color-card .cm-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.color-card .cm-label {
+  width: 60px;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--color-sepia);
+  text-transform: uppercase;
+}
+
+.color-card .cm-swatches {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.color-card .cm-swatch {
+  width: 50px;
+  height: 50px;
+  border: 2px solid #2a2a2a;
+  border-radius: 4px;
+  flex: 1;
+  max-width: 60px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.color-card .cm-swatch.target {
+  border-color: var(--color-amber);
+  cursor: default;
+}
+
+.color-card .cm-swatch.input:hover {
+  border-color: var(--color-bone);
+  transform: scale(1.05);
+}
+
+.puzzle-foot {
+  font-size: 0.65rem;
+  color: #555;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 1rem;
+}
+
+/* ============================================================
+   Tape inventory
+   ============================================================ */
+.inventory {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 70;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.inventory-card {
+  background: #050505;
+  border: 1px solid var(--color-sepia);
+  padding: 2rem 2.5rem;
+  max-width: 720px;
+  width: 92%;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.inv-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.inv-header h2 {
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  color: var(--color-bone);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.inv-count {
+  color: var(--color-amber);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.inv-tape {
+  background: #0a0a0a;
+  border: 1px solid var(--color-sepia);
+  color: var(--color-bone);
+  padding: 0.9rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.inv-tape.owned:hover {
+  border-color: var(--color-amber);
+  background: #131006;
+}
+
+.inv-tape.locked {
+  cursor: not-allowed;
+  opacity: 0.4;
+  border-color: #333;
+}
+
+.inv-tape-id {
+  letter-spacing: 0.25em;
+  font-size: 0.85rem;
+  color: var(--color-amber);
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.inv-tape-snippet {
+  font-size: 0.78rem;
+  color: #999;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.inv-foot {
+  margin-top: 1.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: #555;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* ============================================================
+   Cold-open intro
+   ============================================================ */
+.cold-open {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 900ms ease-out;
+}
+
+.cold-open.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cold-open-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cold-open-subtitle {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  text-align: center;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--color-bone);
+  font-style: italic;
+  text-shadow:
+    0 0 6px #000,
+    0 2px 4px #000,
+    0 0 14px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 5;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  padding: 0.6rem 1.2rem;
+  /* Subtle dark backdrop so subtitle is always readable over the panel */
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  border-radius: 2px;
+}
+
+.cold-open-flash {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.cold-open-panel {
+  position: relative;
+  width: 80%;
+  max-width: 900px;
+  height: 70%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: panelFade 0.8s ease-in;
+}
+
+@keyframes panelFade {
+  from { opacity: 0; transform: scale(1.05); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cold-open-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, #1a1208 0%, #050505 70%, #000 100%);
+  border: 1px solid #1a1208;
+  animation: kenBurns 8s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.cold-open-caption {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+  color: var(--color-bone);
+  text-align: center;
+  font-style: italic;
+  font-family: ui-serif, Georgia, serif;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
+  padding: 0 2rem;
+  max-width: 80%;
+}
+
+.cold-open-skip {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  background: transparent;
+  border: 1px solid #555;
+  color: #888;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cold-open-skip:hover {
+  border-color: var(--color-sepia);
+  color: var(--color-bone);
+}
+
+/* ============================================================
+   Ending sequence
+   ============================================================ */
+.ending-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ending-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: jumpFlash 1.5s ease-out forwards;
+}
+
+@keyframes jumpFlash {
+  0% { opacity: 0.95; }
+  20% { opacity: 0.4; }
+  60% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.ending-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: endingFade 2s ease-in;
+}
+
+@keyframes endingFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ending-title {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  letter-spacing: 0.5em;
+  color: var(--color-bone);
+  text-shadow: 0 0 30px rgba(160, 118, 58, 0.4);
+  margin-bottom: 1rem;
+}
+
+.ending-subtitle {
+  font-size: 1.4rem;
+  letter-spacing: 0.4em;
+  color: var(--color-amber);
+  margin-bottom: 3rem;
+}
+
+.ending-wake {
+  background: transparent;
+  border: 1px solid var(--color-sepia);
+  color: var(--color-bone);
+  padding: 0.85rem 2.5rem;
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  margin-bottom: 1.5rem;
+}
+
+.ending-wake:hover {
+  background: var(--color-sepia);
+}
+
+.ending-hint {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: #555;
+  font-style: italic;
 }
