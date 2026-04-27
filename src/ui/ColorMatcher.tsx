@@ -20,9 +20,18 @@ export function ColorMatcher() {
   const solvePuzzle = usePuzzleStore((s) => s.solvePuzzle);
   const setSubtitle = useAudioStore((s) => s.setSubtitle);
   const [picks, setPicks] = useState<number[]>([0, 0, 0, 0, 0]);
+  // CRITICAL: all hooks must be declared BEFORE any conditional early return
+  // (Rules of Hooks). Previously `useState(error)` was below the
+  // `if (openPuzzle !== "color-matcher") return null;` early return — when
+  // the modal opened the hook count changed and React unmounted the tree,
+  // making the modal blank out on click.
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (openPuzzle === "color-matcher") setPicks([0, 0, 0, 0, 0]);
+    if (openPuzzle === "color-matcher") {
+      setPicks([0, 0, 0, 0, 0]);
+      setError(false);
+    }
   }, [openPuzzle]);
 
   useEffect(() => {
@@ -38,8 +47,6 @@ export function ColorMatcher() {
 
   const cycle = (i: number) =>
     setPicks((p) => p.map((v, idx) => (idx === i ? (v + 1) % COLORS.length : v)));
-
-  const [error, setError] = useState(false);
 
   const submit = () => {
     const matched = picks.every((v, i) => v === TARGET[i]);

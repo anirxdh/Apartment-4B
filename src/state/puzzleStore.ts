@@ -4,8 +4,9 @@ import { subscribeWithSelector } from "zustand/middleware";
 export type TapeId = "tape-1" | "tape-2" | "tape-3" | "tape-4" | "tape-5" | "tape-6";
 export type PuzzleId =
   | "medicine-cabinet"
-  | "color-matcher"
   | "closet"
+  | "chest"
+  | "color-matcher"
   | "front-door";
 
 interface PuzzleState {
@@ -35,10 +36,11 @@ export const usePuzzleStore = create<PuzzleState>()(subscribeWithSelector((set) 
     set((s) => {
       const next = new Set(s.solvedPuzzles);
       next.add(id);
-      // Front door key requires ALL THREE puzzles solved.
+      // Front door key requires ALL FOUR puzzles solved.
       const earnedKey =
         next.has("medicine-cabinet") &&
         next.has("closet") &&
+        next.has("chest") &&
         next.has("color-matcher");
       return {
         solvedPuzzles: next,

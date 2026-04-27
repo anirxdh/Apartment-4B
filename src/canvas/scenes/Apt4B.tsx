@@ -16,19 +16,29 @@ export function Apt4B() {
 
   return (
     <group>
-      {/* Tile floor */}
+      {/* Kitchen tile floor */}
       <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[10, 10]} />
         <meshStandardMaterial map={tileTex} roughness={0.7} />
+      </mesh>
+      {/* Bedroom hardwood floor (x=5..9) */}
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[7, 0.001, 0]}>
+        <planeGeometry args={[4, 10]} />
+        <meshStandardMaterial color="#3a2418" roughness={0.95} />
       </mesh>
 
       {/* Walls */}
       <Walls wallTex={wallTex} />
 
-      {/* Ceiling */}
+      {/* Kitchen ceiling */}
       <mesh receiveShadow position={[0, 2.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[10, 10]} />
         <meshStandardMaterial color="#1a1816" roughness={1} />
+      </mesh>
+      {/* Bedroom ceiling */}
+      <mesh receiveShadow position={[7, 2.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[4, 10]} />
+        <meshStandardMaterial color="#1a1612" roughness={1} />
       </mesh>
 
       {/* Faint ambient */}
@@ -64,9 +74,16 @@ export function Apt4B() {
       <MedicineCabinet position={[-4.93, 1.4, 1.0]} />
       {/* Color panel by the front door — visual puzzle */}
       <ColorPanel position={[-2.0, 1.4, 4.92]} />
-      {/* Margaret's color "dream" — painted on the north wall above the spice rack.
-          Players have to find this and read the sequence to solve the color panel. */}
-      <ColorCodeMural position={[-2.5, 2.3, -4.92]} />
+
+      {/* Wooden chest on the dining table — third puzzle */}
+      <WoodenChest position={[2.5, 0.46, 2.0]} />
+
+      {/* Color clue: 5 colored fridge magnets on the front of the icebox.
+          Replaces the wall mural — this is the hint Tape 4 references. */}
+      <FridgeMagnets position={[3.5, 1.2, -3.88]} />
+
+      {/* Bedroom alcove — accessible through doorway in east partition wall */}
+      <Bedroom />
 
       {/* Tape 1 — visible from the start, on the counter beneath spice rack */}
       <TapeItem id="tape-1" position={[1.5, 1.0, -4.4]} />
@@ -109,26 +126,58 @@ export function Apt4B() {
 }
 
 function Walls({ wallTex }: { wallTex: CanvasTexture }) {
-  const mat = (
+  const matNode = (
     <meshStandardMaterial map={wallTex} color="#3a3530" roughness={0.9} />
   );
   return (
     <group>
+      {/* Kitchen — north wall */}
       <mesh receiveShadow position={[0, 1.4, -5]}>
         <planeGeometry args={[10, 2.8]} />
-        {mat}
+        {matNode}
       </mesh>
+      {/* Kitchen — south wall */}
       <mesh receiveShadow position={[0, 1.4, 5]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[10, 2.8]} />
-        {mat}
+        {matNode}
       </mesh>
-      <mesh receiveShadow position={[5, 1.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[10, 2.8]} />
-        {mat}
-      </mesh>
+      {/* Kitchen — west wall */}
       <mesh receiveShadow position={[-5, 1.4, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[10, 2.8]} />
-        {mat}
+        {matNode}
+      </mesh>
+      {/* East partition between kitchen and bedroom — split into segments
+          leaving a doorway gap at z = -3..-1.5 */}
+      {/* Partition north segment (z = -5 to z = -3) */}
+      <mesh receiveShadow position={[5, 1.4, -4]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[2, 2.8]} />
+        {matNode}
+      </mesh>
+      {/* Partition south segment (z = -1.5 to z = 5) */}
+      <mesh receiveShadow position={[5, 1.4, 1.75]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[6.5, 2.8]} />
+        {matNode}
+      </mesh>
+      {/* Partition header above doorway (z = -3 to z = -1.5, y = 2.1+) */}
+      <mesh receiveShadow position={[5, 2.45, -2.25]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[1.5, 0.7]} />
+        {matNode}
+      </mesh>
+
+      {/* Bedroom — east wall (far side, x = 9) */}
+      <mesh receiveShadow position={[9, 1.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[10, 2.8]} />
+        <meshStandardMaterial map={wallTex} color="#34302c" roughness={0.92} />
+      </mesh>
+      {/* Bedroom — north wall (x = 5..9, z = -5) */}
+      <mesh receiveShadow position={[7, 1.4, -5]}>
+        <planeGeometry args={[4, 2.8]} />
+        <meshStandardMaterial map={wallTex} color="#34302c" roughness={0.92} />
+      </mesh>
+      {/* Bedroom — south wall */}
+      <mesh receiveShadow position={[7, 1.4, 5]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[4, 2.8]} />
+        <meshStandardMaterial map={wallTex} color="#34302c" roughness={0.92} />
       </mesh>
     </group>
   );
@@ -808,6 +857,513 @@ function ColorPanel({ position }: { position: [number, number, number] }) {
       </mesh>
     </group>
   );
+}
+
+/* ============================================================ */
+/* Wooden chest on the dining table — passcode "1957"            */
+/* ============================================================ */
+
+function WoodenChest({ position }: { position: [number, number, number] }) {
+  const open = usePuzzleStore((s) => s.solvedPuzzles.has("chest"));
+  const lidRot = open ? -Math.PI / 2.4 : 0;
+  return (
+    <group position={position}>
+      {/* Chest body */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.6, 0.32, 0.4]} />
+        <meshStandardMaterial color="#5a3818" roughness={0.85} />
+      </mesh>
+      {/* Brass corner reinforcements */}
+      {[
+        [-0.31, -0.16, -0.21],
+        [0.31, -0.16, -0.21],
+        [-0.31, -0.16, 0.21],
+        [0.31, -0.16, 0.21],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <boxGeometry args={[0.04, 0.06, 0.04]} />
+          <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+        </mesh>
+      ))}
+      {/* Brass band around the middle */}
+      <mesh position={[0, 0, 0.21]}>
+        <boxGeometry args={[0.6, 0.04, 0.005]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+      </mesh>
+      {/* Brass dial lock on the front */}
+      <mesh position={[0, -0.05, 0.205]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.02, 16]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.8} roughness={0.3} />
+      </mesh>
+      {/* Hinged lid — pivots around the back-top edge */}
+      <group position={[0, 0.16, -0.2]} rotation={[lidRot, 0, 0]}>
+        <mesh position={[0, 0.04, 0.2]} castShadow receiveShadow>
+          <boxGeometry args={[0.6, 0.08, 0.4]} />
+          <meshStandardMaterial color="#5a3818" roughness={0.85} />
+        </mesh>
+        {/* Lid corner reinforcements */}
+        {[
+          [-0.31, 0.04, 0.395],
+          [0.31, 0.04, 0.395],
+        ].map((p, i) => (
+          <mesh key={i} position={p as [number, number, number]}>
+            <boxGeometry args={[0.04, 0.05, 0.04]} />
+            <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+          </mesh>
+        ))}
+      </group>
+      {/* Faded letters visible inside when open */}
+      {open && (
+        <>
+          <mesh position={[0, -0.13, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.5, 0.32]} />
+            <meshStandardMaterial color="#d8d2c2" roughness={0.95} />
+          </mesh>
+          {/* Warm amber glow inside the open chest */}
+          <pointLight
+            position={[0, 0.05, 0]}
+            intensity={0.6}
+            distance={0.7}
+            color="#a0763a"
+            castShadow={false}
+          />
+        </>
+      )}
+    </group>
+  );
+}
+
+/* ============================================================ */
+/* Fridge magnets — color hint for the color-matcher puzzle      */
+/* ============================================================ */
+
+function FridgeMagnets({ position }: { position: [number, number, number] }) {
+  // Order MUST match TARGET in src/ui/ColorMatcher.tsx (currently [2,0,3,1,2]).
+  // Indices into [Crimson, Forest, Amber, Indigo].
+  const COLORS = ["#7a1010", "#1a4438", "#a0763a", "#1a2a48"];
+  const TARGET = [2, 0, 3, 1, 2];
+  return (
+    <group position={position}>
+      {TARGET.map((c, i) => {
+        const x = -0.34 + i * 0.17;
+        return (
+          <mesh
+            key={i}
+            position={[x, 0, 0]}
+            castShadow
+          >
+            <boxGeometry args={[0.13, 0.18, 0.025]} />
+            <meshStandardMaterial
+              color={COLORS[c]}
+              emissive={COLORS[c]}
+              emissiveIntensity={0.18}
+              roughness={0.3}
+            />
+          </mesh>
+        );
+      })}
+      {/* Curling note above the magnets — "LEROY'S COLORS" suggested but not legible */}
+      <mesh position={[0, 0.16, 0.005]}>
+        <planeGeometry args={[0.7, 0.06]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.95} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ============================================================ */
+/* Bedroom alcove (x=5..9) — extends 4B with Mrs. Hollis's room  */
+/* ============================================================ */
+
+function Bedroom() {
+  const bedTex = useMemo(() => makeBedSheetTexture(), []);
+  const rugTex = useMemo(() => makePersianRugTexture(), []);
+  return (
+    <group>
+      {/* Persian-style area rug under the bed */}
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[7.4, 0.005, -3]}>
+        <planeGeometry args={[3.2, 2.4]} />
+        <meshStandardMaterial map={rugTex} roughness={1} />
+      </mesh>
+
+      {/* Single brass-frame bed against the north wall */}
+      <Bed position={[7.5, 0.3, -3.8]} sheetTex={bedTex} />
+
+      {/* Nightstand with a brass table lamp */}
+      <Nightstand position={[6.0, 0.3, -3.8]} />
+
+      {/* Tall wardrobe / dresser against the east wall */}
+      <Wardrobe position={[8.5, 1.05, 0.5]} />
+
+      {/* Vanity mirror above the dresser */}
+      <VanityMirror position={[8.93, 1.95, 0.5]} />
+
+      {/* Rocking chair in a corner */}
+      <RockingChair position={[7.0, 0.4, 3.5]} />
+
+      {/* Three small framed photos hanging in a column near the bed */}
+      <FramedPhotos position={[8.93, 1.4, -2]} />
+
+      {/* Faint moonlight pouring into the room from a small window on east wall */}
+      <BedroomWindow position={[8.93, 1.5, 2.5]} />
+
+      {/* Ambient bedroom lighting — slightly cooler than the kitchen */}
+      <ambientLight intensity={0.1} color="#3a4250" />
+      {/* Single warm bedside-lamp glow */}
+      <pointLight
+        position={[6.0, 1.0, -3.6]}
+        intensity={0.6}
+        distance={3}
+        color="#a0763a"
+        castShadow={false}
+      />
+    </group>
+  );
+}
+
+function Bed({ position, sheetTex }: { position: [number, number, number]; sheetTex: CanvasTexture }) {
+  return (
+    <group position={position}>
+      {/* Mattress */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.9, 0.22, 1.2]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.85} />
+      </mesh>
+      {/* Sheet on top */}
+      <mesh position={[0, 0.13, 0]} receiveShadow>
+        <planeGeometry args={[1.85, 1.15]} />
+        <meshStandardMaterial map={sheetTex} roughness={0.95} side={2} />
+      </mesh>
+      {/* Pillow */}
+      <mesh castShadow position={[0, 0.18, -0.4]}>
+        <boxGeometry args={[1.7, 0.1, 0.3]} />
+        <meshStandardMaterial color="#e8e2d2" roughness={0.95} />
+      </mesh>
+      {/* Folded blanket at the foot */}
+      <mesh castShadow position={[0, 0.16, 0.42]}>
+        <boxGeometry args={[1.85, 0.06, 0.3]} />
+        <meshStandardMaterial color="#3a1a14" roughness={0.95} />
+      </mesh>
+      {/* Brass headboard */}
+      <mesh castShadow position={[0, 0.55, -0.62]}>
+        <boxGeometry args={[1.95, 0.7, 0.04]} />
+        <meshStandardMaterial color="#5a3818" roughness={0.5} metalness={0.5} />
+      </mesh>
+      {/* Brass headboard rails — three vertical bars */}
+      {[-0.7, 0, 0.7].map((x) => (
+        <mesh key={x} castShadow position={[x, 0.55, -0.6]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.7, 8]} />
+          <meshStandardMaterial color="#a0763a" metalness={0.8} roughness={0.3} />
+        </mesh>
+      ))}
+      {/* Bed legs */}
+      {[
+        [-0.92, -0.25, -0.55],
+        [0.92, -0.25, -0.55],
+        [-0.92, -0.25, 0.55],
+        [0.92, -0.25, 0.55],
+      ].map((p, i) => (
+        <mesh key={i} castShadow position={p as [number, number, number]}>
+          <cylinderGeometry args={[0.04, 0.04, 0.3, 8]} />
+          <meshStandardMaterial color="#a0763a" metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Nightstand({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Body */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.5, 0.55, 0.45]} />
+        <meshStandardMaterial color="#3a2418" roughness={0.85} />
+      </mesh>
+      {/* Drawer */}
+      <mesh position={[0, 0.05, 0.226]}>
+        <boxGeometry args={[0.42, 0.18, 0.005]} />
+        <meshStandardMaterial color="#241510" roughness={0.85} />
+      </mesh>
+      {/* Drawer handle */}
+      <mesh position={[0, 0.05, 0.235]}>
+        <boxGeometry args={[0.06, 0.02, 0.015]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} />
+      </mesh>
+      {/* Lamp base on top */}
+      <mesh castShadow position={[0, 0.32, 0]}>
+        <cylinderGeometry args={[0.06, 0.08, 0.05, 12]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      {/* Lamp stem */}
+      <mesh castShadow position={[0, 0.5, 0]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.32, 8]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      {/* Lampshade */}
+      <mesh castShadow position={[0, 0.7, 0]}>
+        <coneGeometry args={[0.16, 0.22, 16, 1, true]} />
+        <meshStandardMaterial
+          color="#5a3826"
+          roughness={0.9}
+          emissive="#3a1a08"
+          emissiveIntensity={0.5}
+          side={2}
+        />
+      </mesh>
+      {/* Glass of water */}
+      <mesh castShadow position={[0.18, 0.32, 0.05]}>
+        <cylinderGeometry args={[0.035, 0.035, 0.08, 12]} />
+        <meshStandardMaterial
+          color="#d8d2c2"
+          metalness={0.1}
+          roughness={0.05}
+          transparent
+          opacity={0.45}
+        />
+      </mesh>
+      {/* A small framed photo */}
+      <mesh castShadow position={[-0.15, 0.34, 0.1]} rotation={[0, 0.3, 0]}>
+        <boxGeometry args={[0.08, 0.1, 0.015]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+    </group>
+  );
+}
+
+function Wardrobe({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Body */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.6, 1.95, 1.4]} />
+        <meshStandardMaterial color="#2a1810" roughness={0.85} />
+      </mesh>
+      {/* Two front doors */}
+      <mesh position={[-0.31, 0.45, -0.35]}>
+        <boxGeometry args={[0.005, 1, 0.65]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      <mesh position={[-0.31, 0.45, 0.35]}>
+        <boxGeometry args={[0.005, 1, 0.65]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      {/* 3 drawers at the bottom */}
+      {[-0.6, -0.3, 0].map((y) => (
+        <mesh key={y} position={[-0.31, y, 0]}>
+          <boxGeometry args={[0.005, 0.27, 1.3]} />
+          <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+        </mesh>
+      ))}
+      {/* Brass handles */}
+      {[-0.6, -0.3, 0].map((y) => (
+        <mesh key={`h-${y}`} position={[-0.32, y, 0]}>
+          <boxGeometry args={[0.015, 0.04, 0.18]} />
+          <meshStandardMaterial color="#a0763a" metalness={0.7} />
+        </mesh>
+      ))}
+      {/* Door knobs */}
+      <mesh position={[-0.32, 0.45, -0.05]}>
+        <sphereGeometry args={[0.025, 12, 12]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+      </mesh>
+      <mesh position={[-0.32, 0.45, 0.05]}>
+        <sphereGeometry args={[0.025, 12, 12]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+function VanityMirror({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Frame */}
+      <mesh castShadow>
+        <boxGeometry args={[0.55, 0.7, 0.04]} />
+        <meshStandardMaterial color="#3a1a08" roughness={0.7} metalness={0.1} />
+      </mesh>
+      {/* Mirror surface */}
+      <mesh position={[0, 0, 0.022]}>
+        <planeGeometry args={[0.48, 0.62]} />
+        <meshStandardMaterial color="#a8b8c8" metalness={0.6} roughness={0.15} />
+      </mesh>
+      {/* Inner gold trim */}
+      <mesh position={[0, 0, 0.025]}>
+        <ringGeometry args={[0.24, 0.27, 4]} />
+        <meshBasicMaterial color="#a0763a" />
+      </mesh>
+    </group>
+  );
+}
+
+function RockingChair({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Seat */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.5, 0.06, 0.5]} />
+        <meshStandardMaterial color="#3a2418" roughness={0.85} />
+      </mesh>
+      {/* Backrest */}
+      <mesh castShadow position={[0, 0.4, -0.22]} rotation={[0.15, 0, 0]}>
+        <boxGeometry args={[0.5, 0.7, 0.05]} />
+        <meshStandardMaterial color="#3a2418" roughness={0.85} />
+      </mesh>
+      {/* Arms */}
+      <mesh castShadow position={[-0.27, 0.18, -0.05]}>
+        <boxGeometry args={[0.05, 0.3, 0.45]} />
+        <meshStandardMaterial color="#3a2418" />
+      </mesh>
+      <mesh castShadow position={[0.27, 0.18, -0.05]}>
+        <boxGeometry args={[0.05, 0.3, 0.45]} />
+        <meshStandardMaterial color="#3a2418" />
+      </mesh>
+      {/* Curved rockers */}
+      <mesh position={[0, -0.32, -0.2]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.4, 0.025, 8, 16, Math.PI]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      <mesh position={[0, -0.32, 0.2]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.4, 0.025, 8, 16, Math.PI]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      {/* A throw blanket draped over the back */}
+      <mesh castShadow position={[0, 0.45, -0.2]} rotation={[0.18, 0, 0]}>
+        <boxGeometry args={[0.45, 0.4, 0.06]} />
+        <meshStandardMaterial color="#5a3818" roughness={0.95} />
+      </mesh>
+    </group>
+  );
+}
+
+function FramedPhotos({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {[0.4, 0, -0.4].map((y, i) => (
+        <group key={i} position={[0, y, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.32, 0.3, 0.02]} />
+            <meshStandardMaterial color="#1a0f08" />
+          </mesh>
+          <mesh position={[0, 0, 0.012]}>
+            <planeGeometry args={[0.27, 0.25]} />
+            <meshStandardMaterial color={i === 1 ? "#3a2a1a" : "#2a1a18"} roughness={0.6} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function BedroomWindow({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Window pane — emissive cool moonlight */}
+      <mesh>
+        <planeGeometry args={[1.0, 0.9]} />
+        <meshStandardMaterial
+          color="#1a2a3a"
+          emissive="#5a7090"
+          emissiveIntensity={0.6}
+          roughness={0.2}
+        />
+      </mesh>
+      {/* Frame trim */}
+      <mesh position={[0, 0, 0.005]}>
+        <boxGeometry args={[1.05, 0.04, 0.01]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      <mesh position={[0, 0, 0.005]}>
+        <boxGeometry args={[0.04, 0.95, 0.01]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+    </group>
+  );
+}
+
+/* ---- Procedural textures for the bedroom ---- */
+
+function makeBedSheetTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#d8d2c2";
+  ctx.fillRect(0, 0, 256, 256);
+  // Faint stripe pattern
+  ctx.strokeStyle = "rgba(120, 100, 80, 0.18)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 256; x += 14) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 256);
+    ctx.stroke();
+  }
+  // Light stains
+  for (let i = 0; i < 8; i++) {
+    const cx = Math.random() * 256;
+    const cy = Math.random() * 256;
+    const r = 8 + Math.random() * 20;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, "rgba(140, 110, 80, 0.18)");
+    g.addColorStop(1, "rgba(140, 110, 80, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  return new CanvasTexture(c);
+}
+
+function makePersianRugTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d")!;
+  // Deep red base
+  ctx.fillStyle = "#5a1818";
+  ctx.fillRect(0, 0, 256, 256);
+  // Border
+  ctx.strokeStyle = "#a0763a";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 240, 240);
+  ctx.strokeStyle = "#3a0a0a";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 20, 216, 216);
+  // Inner pattern — diamond medallion
+  ctx.fillStyle = "#a0763a";
+  ctx.beginPath();
+  ctx.moveTo(128, 60);
+  ctx.lineTo(196, 128);
+  ctx.lineTo(128, 196);
+  ctx.lineTo(60, 128);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#1a4438";
+  ctx.beginPath();
+  ctx.moveTo(128, 90);
+  ctx.lineTo(166, 128);
+  ctx.lineTo(128, 166);
+  ctx.lineTo(90, 128);
+  ctx.closePath();
+  ctx.fill();
+  // Corner motifs
+  for (const [x, y] of [
+    [40, 40],
+    [216, 40],
+    [40, 216],
+    [216, 216],
+  ]) {
+    ctx.fillStyle = "#a0763a";
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Grain noise
+  for (let i = 0; i < 800; i++) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${Math.random() * 0.1})`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 1, 1);
+  }
+  return new CanvasTexture(c);
 }
 
 function FrontDoor({ position }: { position: [number, number, number] }) {

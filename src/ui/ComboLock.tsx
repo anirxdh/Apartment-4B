@@ -19,9 +19,15 @@ const PUZZLES: Record<string, PuzzleConfig> = {
   },
   "closet": {
     title: "Closet Lock",
-    hint: "Three letters etched into the brass plate. Margaret kept her things here.",
+    hint: "Three letters etched into the brass plate. Mrs. Hollis hid her things here.",
     code: "zed",
     solvedMsg: "The closet creaks open. Cold air. Another tape inside.",
+  },
+  "chest": {
+    title: "Wooden Chest",
+    hint: "An old brass dial. Four digits — the year Mrs. Hollis was born.",
+    code: "1957",
+    solvedMsg: "The lid creaks open. A cassette tape rests on faded letters.",
   },
 };
 

@@ -43,15 +43,16 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-4",
     audioUrl: "/audio/tapes/tape-4.mp3",
     transcript:
-      "I keep dreaming of symbols on the wall. A moon. A key. An eye. A flame. A door. Always in that order. They're real. They're in my closet.",
-    requiredPuzzle: "color-matcher",
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them everywhere for me. Even on the icebox in the kitchen. Look there. In his order. Then match them on the panel by the door.",
+    requiredPuzzle: "chest",
     requiredTape: "tape-3",
   },
   "tape-5": {
     id: "tape-5",
     audioUrl: "/audio/tapes/tape-5.mp3",
     transcript:
-      "Someone's been moving things while I sleep. I hide my letters under the third floorboard from the window. Read them. Please read them.",
+      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. The key is hidden where I last saw myself. You shouldn't have come up here, Joe.",
+    requiredPuzzle: "color-matcher",
     requiredTape: "tape-4",
   },
   "tape-6": {
