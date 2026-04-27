@@ -1,16 +1,14 @@
 /**
  * Bake the 4-panel "entry to house" voice-overs into src/entry_to_house/.
  *
- *   1.mp3            narration  — looking around, calling Mrs. Hollis
+ *   1.mp3            narrator   — sets up the scene; Joe opens door, slams shut
  *   1-door-slam.mp3  SFX        — copied from public/audio/sfx/door-slam.mp3
- *   2.mp3            narration  — calling out, panicked
- *   3.mp3            narration  — sees the body
+ *   2.mp3            JOE voice  — "Hey? Is anyone here?"
+ *   3.mp3            JOE voice  — sees the body
  *   3-heartbeat.mp3  SFX        — generated via ElevenLabs Sound Effects
- *   4.mp3            narration  — trying door, "looks like it's locked"
+ *   4.mp3            JOE voice  — locked door
  *
  * Run: npm run bake-entry
- *
- * Idempotent: existing files are skipped.
  */
 import "dotenv/config";
 import { copyFile, access, writeFile } from "node:fs/promises";
@@ -18,6 +16,7 @@ import { join } from "node:path";
 
 const API_KEY = process.env.ELEVENLABS_API_KEY!;
 const NARRATOR_ID = process.env.ELEVENLABS_NARRATOR_VOICE_ID!;
+const JOE_ID = "wcIrsZmi758yTtAxuW4l";
 
 if (!API_KEY || !NARRATOR_ID) {
   console.error(
@@ -31,21 +30,18 @@ const DOOR_SLAM_SRC = "public/audio/sfx/door-slam.mp3";
 
 interface Item {
   filename: string;
-  text?: string;       // TTS narration
-  copyFrom?: string;   // copy from existing file
-  sfxPrompt?: string;  // generate via SFX API
+  text?: string;
+  voiceId?: string;
+  copyFrom?: string;
+  sfxPrompt?: string;
   sfxDuration?: number;
 }
 
-/**
- * Narration tone: protagonist's voice, hesitant at first, then panicked.
- * The same narrator from the cold open. Past-tense voiceover discarded
- * here — these are first-person live reactions in the moment.
- */
 const ITEMS: Item[] = [
   {
     filename: "1.mp3",
-    text: "Mrs. Hollis? It's me from downstairs. I heard the noise. Are you in here?",
+    voiceId: NARRATOR_ID,
+    text: "Joe slowly opened the door to apartment 4B. Suddenly, the door slammed shut behind him.",
   },
   {
     filename: "1-door-slam.mp3",
@@ -53,21 +49,24 @@ const ITEMS: Item[] = [
   },
   {
     filename: "2.mp3",
-    text: "Hey... hello? Is somebody here? The door — the door just slammed shut. Is anyone there?",
+    voiceId: JOE_ID,
+    text: "Hey? Is anyone here? Can you hear me?",
   },
   {
     filename: "3.mp3",
-    text: "Oh god. Mrs. Hollis. No, no, no... please tell me you're— Mrs. Hollis?",
+    voiceId: JOE_ID,
+    text: "What... what on earth! I hope I'm dreaming. I need to get out of this place.",
   },
   {
     filename: "3-heartbeat.mp3",
     sfxPrompt:
-      "A slow, heavy human heartbeat thumping. Deep low-frequency thumps with a brief soft echo between each beat. Slightly elevated tempo — anxious. Loopable for ten seconds.",
+      "A slow, heavy human heartbeat thumping. Deep low-frequency thumps with a brief soft echo between each beat. Slightly elevated tempo, anxious. Loopable for ten seconds.",
     sfxDuration: 10,
   },
   {
     filename: "4.mp3",
-    text: "Come on. Come on! It's locked. Looks like it's locked from the outside. I need to find a way to get out of here.",
+    voiceId: JOE_ID,
+    text: "The door is locked. I need to find the key and get out of here.",
   },
 ];
 
@@ -80,8 +79,8 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-async function tts(text: string): Promise<Buffer> {
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${NARRATOR_ID}?output_format=mp3_44100_128`;
+async function tts(voiceId: string, text: string): Promise<Buffer> {
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "xi-api-key": API_KEY, "Content-Type": "application/json" },
@@ -127,8 +126,8 @@ async function main() {
       if (it.copyFrom) {
         await copyFile(it.copyFrom, out);
         console.log(` ✓ copied`);
-      } else if (it.text) {
-        const buf = await tts(it.text);
+      } else if (it.text && it.voiceId) {
+        const buf = await tts(it.voiceId, it.text);
         await writeFile(out, buf);
         console.log(` ✓ ${(buf.length / 1024).toFixed(1)} KB`);
       } else if (it.sfxPrompt) {
@@ -140,39 +139,7 @@ async function main() {
       console.log(` ✗ ${(e as Error).message}`);
     }
   }
-
-  const readme = `# Entry to House — Video Assets
-
-Panel images and matching audio for the second short video, played
-once the player enters Apartment 4B.
-
-| File              | Purpose                                                  |
-|-------------------|----------------------------------------------------------|
-| 1.jpg + 1.mp3     | Looking around — "Mrs. Hollis? Are you in here?"         |
-| 1-door-slam.mp3   | Door slam SFX (overlay AT THE END of shot 1)             |
-| 2.jpg + 2.mp3     | Calling out, panicked — "The door just slammed shut..."  |
-| 3.jpg + 3.mp3     | Sees the body on the floor — "Oh god. Mrs. Hollis..."    |
-| 3-heartbeat.mp3   | Slow heavy heartbeat (loop under shots 3 + 4)            |
-| 4.jpg + 4.mp3     | Trying the door — "It's locked from the outside..."      |
-
-## Editing notes
-
-- Each panel: hold ~4–5 seconds with subtle Ken Burns zoom.
-- Shot 1: narration plays first; door-slam SFX hits in the LAST second
-  of the shot (the door closing IS the trigger that panics shot 2).
-- Shot 2: starts immediately after the door slam, no gap.
-- Shot 3: heartbeat fades in just as the body comes into frame, kept low
-  in the mix so the dialogue stays clear. Continues into shot 4.
-- Shot 4: heartbeat gets a touch louder and faster as he yanks the door.
-- End the video on a hard cut to BLACK with text "There has to be a way out"
-  (or just cut directly into the playable game scene with the same audio
-  bed continuing for ~1 second).
-- No music bed — let the heartbeat carry the dread. Margaret's Theme can
-  enter LATER in gameplay (when tape 4 is collected).
-`;
-  await writeFile(join(OUT_DIR, "README.md"), readme);
-  console.log("\n  ✓ README.md written\n");
-  console.log("All entry-to-house assets ready in src/entry_to_house/\n");
+  console.log("\nAll entry-to-house assets ready in src/entry_to_house/\n");
 }
 
 main().catch((e) => {

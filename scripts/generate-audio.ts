@@ -138,55 +138,72 @@ async function writeIfMissing(
 /* Tape scripts (written for the ear — fragments + ellipses)    */
 /* ============================================================ */
 
+const JOE_VOICE_ID = "wcIrsZmi758yTtAxuW4l";
+
 const TAPES = [
   {
     id: "tape-1",
+    // Scared, very obvious clue
     text:
-      "Hi… whoever's listening to this. I'm Margaret. Please listen carefully. The medicine cabinet on the wall… I keep things hidden inside. The code is something I'd never forget. Eleven labs. One, one, l-a-b-s. Try the medicine cabinet.",
+      "Hi… whoever's listening to this. My name is Mrs. Hollis. I think someone has been following me. I'm scared. I've hidden tapes around this apartment. Please find them. The first thing — try the medicine cabinet on the wall. The code is eleven labs. One. One. L. A. B. S.",
     stability: 0.32,
-    similarity: 0.78,
-    style: 0.35,
-  },
-  {
-    id: "tape-2",
-    text:
-      "You found the second one. Good. Now… the closet by the dining table. I hide letters in there. The lock is only three letters. Z. E. D. Zed. Open the closet. Please.",
-    stability: 0.32,
-    similarity: 0.78,
-    style: 0.35,
-  },
-  {
-    id: "tape-3",
-    text:
-      "Leroy and I lived here forty years. He passed in '98. His name was the only password he ever used. L-E-R-O-Y. Try… try the diary. The little one. By the bedside.",
-    stability: 0.3,
-    similarity: 0.78,
-    style: 0.35,
-  },
-  {
-    id: "tape-4",
-    text:
-      "I keep dreaming of symbols on the wall. A moon. A key. An eye. A flame. A door. Always in that order. They're real. They're in my closet.",
-    stability: 0.28,
     similarity: 0.78,
     style: 0.4,
   },
   {
-    id: "tape-5",
+    id: "tape-2",
+    // Three-letter hint, less obvious
     text:
-      "Someone's been moving things while I sleep. I hide my letters under the third floorboard from the window. Read them. Please read them.",
-    stability: 0.26,
+      "You found this one. Good. There's another tape inside the closet. The lock is just three little letters. The last letter of the alphabet, then a vowel, then the fourth letter. Spell it out. Quickly.",
+    stability: 0.3,
+    similarity: 0.78,
+    style: 0.4,
+  },
+  {
+    id: "tape-3",
+    // Lived here twenty years, points to the wooden chest, password is birth year
+    text:
+      "I've lived in this building for almost twenty years. Just me and my Leroy, and after he passed, just me. There's a wooden chest on the dining table. Leroy gave it to me. The combination is the year I was born. Nineteen fifty-seven.",
+    stability: 0.3,
+    similarity: 0.78,
+    style: 0.4,
+  },
+  {
+    id: "tape-4",
+    // Husband loved colors, hint to fridge
+    text:
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them everywhere for me. Even on the icebox in the kitchen. Look there. In his order. Then match them on the panel by the door.",
+    stability: 0.28,
     similarity: 0.78,
     style: 0.45,
   },
   {
-    id: "tape-6",
-    // "Real" Margaret — calm, lucid, cold. Different voice settings.
+    id: "tape-5",
+    // Multi-identity hint, foreshadows the key + Joe reveal
     text:
-      "I was Margaret once. I think. I've been so many people I can't remember. The combination is the address. You're almost out. I always tell them I'm sorry.",
-    stability: 0.55,
-    similarity: 0.7,
-    style: 0.1,
+      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. The key is hidden where I last saw myself. You shouldn't have come up here, Joe.",
+    stability: 0.45,
+    similarity: 0.75,
+    style: 0.2,
+  },
+  {
+    // Plays during the loop ending — the lady's reveal laugh
+    id: "lady-ending",
+    text:
+      "JOE. You are never leaving this place. *(soft laugh)* Never. *(laughs harder)*",
+    stability: 0.42,
+    similarity: 0.72,
+    style: 0.55,
+  },
+  {
+    // Joe's confused dialogue when he wakes back on the couch in the loop
+    id: "joe-ending",
+    text:
+      "What? Where am I? Am I back in my room? It's the same time… two AM. Just like before. Did I… go back in time?",
+    stability: 0.4,
+    similarity: 0.78,
+    style: 0.35,
+    voiceId: JOE_VOICE_ID,
   },
 ];
 

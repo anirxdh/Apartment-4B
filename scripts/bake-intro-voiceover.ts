@@ -36,23 +36,23 @@ interface Panel {
 const PANELS: Panel[] = [
   {
     n: 1,
-    text: "They built this place in the seventies. Most of the apartments are empty now.",
+    text: "Joe had been living alone in apartment 3B for almost six months. As far as he knew, the rest of the building was empty.",
   },
   {
     n: 2,
-    text: "It started raining sometime around midnight. I never noticed it begin.",
+    text: "It started raining sometime around midnight. Joe didn't notice it begin.",
   },
   {
     n: 3,
-    text: "I had too much to drink tonight.",
+    text: "He had been drinking at home all night. He always did, on Tuesdays.",
   },
   {
     n: 4,
-    text: "It was just past one when I lost the thread.",
+    text: "By one in the morning, he had lost the thread of the night entirely.",
   },
   {
     n: 5,
-    text: "I came home. I fell on the couch. I don't remember falling asleep.",
+    text: "He could not even remember falling asleep on the couch.",
   },
   {
     n: 6,
@@ -65,7 +65,7 @@ const PANELS: Panel[] = [
   },
   {
     n: 8,
-    text: "Wait... where's my phone? I can't find it anywhere. The lighter was the only thing within reach.",
+    text: "When he woke, his phone was nowhere. The lighter on the coffee table was the only thing within reach.",
   },
 ];
 
