@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
+import { usePuzzleStore } from "./puzzleStore";
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -103,8 +104,9 @@ export const useGameStore = create<GameState>()(
         entryVideoComplete: false,
         lighterBattery: 1.0,
       });
-      // Reset puzzle/tape progress so the new run starts clean
-      import("./puzzleStore").then((m) => m.usePuzzleStore.getState().resetAll());
+      // Reset puzzle/tape progress synchronously so the new run starts clean
+      // before any subscriber sees the new game state.
+      usePuzzleStore.getState().resetAll();
     },
     incrementLoop: () =>
       set((s) => ({
@@ -126,7 +128,15 @@ export const useGameStore = create<GameState>()(
     },
     setActiveInteraction: (activeInteraction) => set({ activeInteraction }),
     openPuzzleModal: (puzzleId: string | null) => set({ openPuzzle: puzzleId }),
-    triggerEnding: () => set({ endingActive: true, activeInteraction: null }),
+    triggerEnding: () =>
+      // Force-clear any blocking overlays so the ending always renders cleanly,
+      // even if the player triggered it from inside a puzzle modal or while paused.
+      set({
+        endingActive: true,
+        activeInteraction: null,
+        openPuzzle: null,
+        paused: false,
+      }),
     completeColdOpen: () => set({ coldOpenComplete: true }),
     startEntryVideo: () => set({ showEntryVideo: true }),
     completeEntryVideo: () =>
