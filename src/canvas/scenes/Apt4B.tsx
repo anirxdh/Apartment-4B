@@ -1,0 +1,936 @@
+import { useMemo } from "react";
+import { CanvasTexture, RepeatWrapping } from "three";
+import { TapeItem } from "../TapeItem";
+import { usePuzzleStore } from "../../state/puzzleStore";
+
+/**
+ * Apartment 4B — Margaret's apartment kitchen. The first thing the player
+ * sees on entering: her body on the floor.
+ *
+ * Phase 4 will add: Tape 1 on the counter, the slamming/locking front
+ * door, the rest of the apartment (5 rooms total).
+ */
+export function Apt4B() {
+  const tileTex = useMemo(() => makeKitchenTileTexture(), []);
+  const wallTex = useMemo(() => makeKitchenWallTexture(), []);
+
+  return (
+    <group>
+      {/* Tile floor */}
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[10, 10]} />
+        <meshStandardMaterial map={tileTex} roughness={0.7} />
+      </mesh>
+
+      {/* Walls */}
+      <Walls wallTex={wallTex} />
+
+      {/* Ceiling */}
+      <mesh receiveShadow position={[0, 2.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[10, 10]} />
+        <meshStandardMaterial color="#1a1816" roughness={1} />
+      </mesh>
+
+      {/* Faint ambient */}
+      <ambientLight intensity={0.12} color="#3a3530" />
+      {/* Cold light from a hallway crack — always on, very faint */}
+      <pointLight
+        position={[0, 2.4, 4]}
+        intensity={0.25}
+        distance={3}
+        color="#7088a0"
+        castShadow={false}
+      />
+
+      {/* Kitchen island in the center */}
+      <KitchenIsland position={[0, 0.45, -1]} />
+
+      {/* Counter along west wall (with sink) */}
+      <WallCounter position={[-4.5, 0.45, 0]} length={4} hasSink axis="z" />
+
+      {/* Counter along north wall (long counter top with appliances) */}
+      <WallCounter position={[0, 0.45, -4.5]} length={4} axis="x" />
+
+      {/* Refrigerator NE corner */}
+      <Refrigerator position={[3.5, 0.85, -4.3]} />
+
+      {/* Stove in the north counter */}
+      <Stove position={[-1.5, 0.95, -4.5]} />
+
+      {/* Spice rack on the wall above the north counter */}
+      <SpiceRack position={[1.5, 1.7, -4.92]} />
+
+      {/* Medicine cabinet on west wall — passcode puzzle (11labs) */}
+      <MedicineCabinet position={[-4.93, 1.4, 1.0]} />
+      {/* Color panel by the front door — visual puzzle */}
+      <ColorPanel position={[-2.0, 1.4, 4.92]} />
+      {/* Margaret's color "dream" — painted on the north wall above the spice rack.
+          Players have to find this and read the sequence to solve the color panel. */}
+      <ColorCodeMural position={[-2.5, 2.3, -4.92]} />
+
+      {/* Tape 1 — visible from the start, on the counter beneath spice rack */}
+      <TapeItem id="tape-1" position={[1.5, 1.0, -4.4]} />
+      {/* Tape 2 — appears inside medicine cabinet after passcode unlock */}
+      <TapeItem id="tape-2" position={[-4.5, 1.4, 1.0]} />
+      {/* Tape 3 — sits on the closet floor; visible once doors swing away */}
+      <TapeItem id="tape-3" position={[4.4, 0.18, -2.0]} />
+      {/* Tapes 4–6 — scattered, no puzzle gating */}
+      <TapeItem id="tape-4" position={[0, 1.0, -1]} />
+      <TapeItem id="tape-5" position={[3.5, 1.78, -4.3]} />
+      <TapeItem id="tape-6" position={[-0.2, 0.15, -1.0]} rotation={[0, 0.7, 0]} />
+
+      {/* Margaret's body */}
+      <MargaretBody position={[-1.2, 0.1, -1.8]} />
+
+      {/* Small dining table in the corner */}
+      <DiningTable position={[2.5, 0.4, 2]} />
+
+      {/* The locked front door behind the player */}
+      <FrontDoor position={[0, 1.05, 4.93]} />
+
+      {/* Easter eggs — real-killer references */}
+      <PolaroidWall position={[4.92, 1.7, 1.5]} />
+      <ChestFreezer position={[-3.0, 0.4, -4.3]} />
+      <FromHellLetter position={[2.5, 0.46, 2]} />
+
+      {/* Closet / wardrobe — east wall, the place Margaret mentions in Tape 4 */}
+      <Closet position={[4.5, 1.05, -2]} />
+
+      {/* Apartment 4B sign on inside of door */}
+      <mesh position={[-0.45, 1.95, 4.91]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[0.18, 0.18]} />
+        <meshStandardMaterial
+          map={makeNumberTexture("4B")}
+          transparent
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function Walls({ wallTex }: { wallTex: CanvasTexture }) {
+  const mat = (
+    <meshStandardMaterial map={wallTex} color="#3a3530" roughness={0.9} />
+  );
+  return (
+    <group>
+      <mesh receiveShadow position={[0, 1.4, -5]}>
+        <planeGeometry args={[10, 2.8]} />
+        {mat}
+      </mesh>
+      <mesh receiveShadow position={[0, 1.4, 5]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[10, 2.8]} />
+        {mat}
+      </mesh>
+      <mesh receiveShadow position={[5, 1.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[10, 2.8]} />
+        {mat}
+      </mesh>
+      <mesh receiveShadow position={[-5, 1.4, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[10, 2.8]} />
+        {mat}
+      </mesh>
+    </group>
+  );
+}
+
+function KitchenIsland({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Base cabinet */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[2.4, 0.9, 1.0]} />
+        <meshStandardMaterial color="#2a1a10" roughness={0.85} />
+      </mesh>
+      {/* Counter top */}
+      <mesh castShadow receiveShadow position={[0, 0.47, 0]}>
+        <boxGeometry args={[2.45, 0.05, 1.05]} />
+        <meshStandardMaterial color="#3b3438" roughness={0.4} metalness={0.2} />
+      </mesh>
+      {/* Cabinet handles */}
+      {[-0.6, -0.2, 0.2, 0.6].map((x) => (
+        <mesh key={x} position={[x, 0, 0.51]}>
+          <boxGeometry args={[0.05, 0.04, 0.02]} />
+          <meshStandardMaterial color="#a0763a" metalness={0.5} />
+        </mesh>
+      ))}
+      {/* A coffee mug on the counter */}
+      <mesh castShadow position={[0.5, 0.55, 0.2]}>
+        <cylinderGeometry args={[0.05, 0.045, 0.1, 12]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+function WallCounter({
+  position,
+  length,
+  hasSink,
+  axis,
+}: {
+  position: [number, number, number];
+  length: number;
+  hasSink?: boolean;
+  axis: "x" | "z";
+}) {
+  const w = axis === "x" ? length * 2 : 0.6;
+  const d = axis === "x" ? 0.6 : length * 2;
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[w, 0.9, d]} />
+        <meshStandardMaterial color="#2a1a10" roughness={0.85} />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0, 0.47, 0]}>
+        <boxGeometry args={[w + 0.05, 0.05, d + 0.05]} />
+        <meshStandardMaterial color="#3b3438" roughness={0.4} metalness={0.2} />
+      </mesh>
+      {hasSink && (
+        <>
+          {/* Sink basin */}
+          <mesh position={[0, 0.49, 0]}>
+            <boxGeometry args={[0.4, 0.02, 0.55]} />
+            <meshStandardMaterial color="#0a0a08" />
+          </mesh>
+          {/* Faucet */}
+          <mesh castShadow position={[0.05, 0.65, 0]}>
+            <cylinderGeometry args={[0.02, 0.02, 0.3, 8]} />
+            <meshStandardMaterial color="#a0a0a0" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh castShadow position={[0.05, 0.78, 0.06]} rotation={[Math.PI / 2.2, 0, 0]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.12, 8]} />
+            <meshStandardMaterial color="#a0a0a0" metalness={0.7} roughness={0.3} />
+          </mesh>
+        </>
+      )}
+    </group>
+  );
+}
+
+function Refrigerator({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.0, 1.7, 0.8]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} metalness={0.1} />
+      </mesh>
+      {/* Door handle */}
+      <mesh position={[-0.4, 0.3, 0.41]}>
+        <boxGeometry args={[0.04, 0.5, 0.04]} />
+        <meshStandardMaterial color="#5a3818" />
+      </mesh>
+      {/* Freezer division line */}
+      <mesh position={[0, 0.4, 0.405]}>
+        <boxGeometry args={[1.01, 0.02, 0.005]} />
+        <meshStandardMaterial color="#5a5550" />
+      </mesh>
+    </group>
+  );
+}
+
+function Stove({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Stove top */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.8, 0.05, 0.6]} />
+        <meshStandardMaterial color="#1a1a1a" roughness={0.4} metalness={0.3} />
+      </mesh>
+      {/* 4 burners */}
+      {[
+        [-0.2, 0.03, -0.15],
+        [0.2, 0.03, -0.15],
+        [-0.2, 0.03, 0.15],
+        [0.2, 0.03, 0.15],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.01, 16]} />
+          <meshStandardMaterial color="#2a2a2a" />
+        </mesh>
+      ))}
+      {/* Backsplash with knobs */}
+      <mesh position={[0, 0.15, -0.32]}>
+        <boxGeometry args={[0.8, 0.25, 0.04]} />
+        <meshStandardMaterial color="#1a1a1a" roughness={0.5} metalness={0.3} />
+      </mesh>
+      {[-0.3, -0.1, 0.1, 0.3].map((x) => (
+        <mesh key={x} position={[x, 0.15, -0.3]}>
+          <cylinderGeometry args={[0.025, 0.025, 0.02, 12]} />
+          <meshStandardMaterial color="#a0a0a0" metalness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function SpiceRack({ position }: { position: [number, number, number] }) {
+  const colors = ["#a0763a", "#7c3018", "#5a4818", "#3a4838", "#7a4818", "#2a4030"];
+  return (
+    <group position={position}>
+      {/* Wooden shelf */}
+      <mesh castShadow>
+        <boxGeometry args={[1.0, 0.04, 0.12]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+      {/* Spice jars */}
+      {Array.from({ length: 6 }).map((_, i) => {
+        const x = -0.42 + i * 0.17;
+        return (
+          <group key={i} position={[x, 0.08, 0]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.035, 0.035, 0.12, 12]} />
+              <meshStandardMaterial color={colors[i]} roughness={0.7} />
+            </mesh>
+            {/* Lid */}
+            <mesh castShadow position={[0, 0.07, 0]}>
+              <cylinderGeometry args={[0.04, 0.04, 0.02, 12]} />
+              <meshStandardMaterial color="#1a1a1a" />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+function MargaretBody({ position }: { position: [number, number, number] }) {
+  const visible = usePuzzleStore((s) => s.bodyVisible);
+  if (!visible) return null;
+  return (
+    <group position={position}>
+      {/* Torso */}
+      <mesh castShadow>
+        <boxGeometry args={[0.55, 0.18, 1.2]} />
+        <meshStandardMaterial color="#2a1810" roughness={0.95} />
+      </mesh>
+      {/* Head */}
+      <mesh castShadow position={[0, 0, 0.65]}>
+        <sphereGeometry args={[0.12, 12, 12]} />
+        <meshStandardMaterial color="#a09080" roughness={0.95} />
+      </mesh>
+      {/* Hair / scalp tone */}
+      <mesh castShadow position={[0, 0.05, 0.65]}>
+        <sphereGeometry args={[0.12, 12, 12]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.95} />
+      </mesh>
+      {/* Skirt */}
+      <mesh castShadow position={[0, 0, -0.4]}>
+        <boxGeometry args={[0.55, 0.16, 0.6]} />
+        <meshStandardMaterial color="#1a1208" roughness={0.95} />
+      </mesh>
+      {/* Arm — outflung */}
+      <mesh
+        castShadow
+        position={[0.4, 0, 0.3]}
+        rotation={[0, 0, Math.PI / 2.5]}
+      >
+        <boxGeometry args={[0.5, 0.1, 0.1]} />
+        <meshStandardMaterial color="#a09080" roughness={0.95} />
+      </mesh>
+      {/* Other arm — under */}
+      <mesh
+        castShadow
+        position={[-0.3, 0, 0.2]}
+      >
+        <boxGeometry args={[0.5, 0.1, 0.1]} />
+        <meshStandardMaterial color="#a09080" roughness={0.95} />
+      </mesh>
+      {/* Subtle dark pool around her — implied blood/grime */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.09, 0]}>
+        <circleGeometry args={[0.9, 24]} />
+        <meshStandardMaterial color="#0a0608" transparent opacity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+function DiningTable({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.2, 0.05, 0.8]} />
+        <meshStandardMaterial color="#2a1a10" roughness={0.7} />
+      </mesh>
+      {[
+        [-0.5, -0.22, -0.35],
+        [0.5, -0.22, -0.35],
+        [-0.5, -0.22, 0.35],
+        [0.5, -0.22, 0.35],
+      ].map((p, i) => (
+        <mesh key={i} castShadow position={p as [number, number, number]}>
+          <boxGeometry args={[0.06, 0.42, 0.06]} />
+          <meshStandardMaterial color="#1a0f08" />
+        </mesh>
+      ))}
+      {/* A single tea set on the table — sinister detail */}
+      <mesh castShadow position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[0.07, 0.06, 0.08, 16]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.5} />
+      </mesh>
+      <mesh castShadow position={[0.18, 0.04, 0.1]}>
+        <cylinderGeometry args={[0.04, 0.035, 0.05, 12]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * A simple hanging garment — wider rectangular fabric on a hanger top.
+ */
+function HangingGarment({
+  position,
+  color,
+  width = 0.3,
+  height = 0.95,
+  tilt = 0,
+}: {
+  position: [number, number, number];
+  color: string;
+  width?: number;
+  height?: number;
+  tilt?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, 0, tilt]}>
+      {/* Hanger triangle */}
+      <mesh position={[0, height / 2 + 0.04, 0]}>
+        <boxGeometry args={[width * 0.7, 0.015, 0.015]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.6} />
+      </mesh>
+      {/* Fabric body */}
+      <mesh castShadow>
+        <boxGeometry args={[width, height, 0.05]} />
+        <meshStandardMaterial color={color} roughness={0.95} />
+      </mesh>
+      {/* Slight V-cut suggested at top */}
+      <mesh position={[0, height / 2 - 0.05, 0.026]}>
+        <boxGeometry args={[width * 0.3, 0.04, 0.001]} />
+        <meshStandardMaterial color="#0a0604" />
+      </mesh>
+    </group>
+  );
+}
+
+/* ============================================================ */
+/* Easter eggs — real-killer references for the demo video       */
+/* ============================================================ */
+
+/**
+ * Tall wooden wardrobe / closet against the east wall. Two doors,
+ * one slightly ajar suggesting something inside. The closet Margaret
+ * mentions on Tape 4 ("they're real, they're in my closet").
+ */
+function Closet({ position }: { position: [number, number, number] }) {
+  const open = usePuzzleStore((s) => s.solvedPuzzles.has("closet"));
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Hollow body — 5 inward-facing walls so the interior is real */}
+      {/* Back wall */}
+      <mesh position={[0, 0, -0.27]} receiveShadow>
+        <planeGeometry args={[1.4, 2.1]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+      </mesh>
+      {/* Left interior wall */}
+      <mesh position={[-0.69, 0, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[0.54, 2.1]} />
+        <meshStandardMaterial color="#241510" roughness={0.9} />
+      </mesh>
+      {/* Right interior wall */}
+      <mesh position={[0.69, 0, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[0.54, 2.1]} />
+        <meshStandardMaterial color="#241510" roughness={0.9} />
+      </mesh>
+      {/* Floor */}
+      <mesh position={[0, -1.04, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[1.38, 0.54]} />
+        <meshStandardMaterial color="#0f0805" roughness={0.95} />
+      </mesh>
+      {/* Ceiling (top from inside) */}
+      <mesh position={[0, 1.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.38, 0.54]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+      </mesh>
+      {/* External outline (top + bottom + side trim — visible from outside) */}
+      <mesh position={[0, 1.08, 0]} castShadow>
+        <boxGeometry args={[1.5, 0.06, 0.6]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, -1.06, 0]} castShadow>
+        <boxGeometry args={[1.5, 0.04, 0.6]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      {/* Slim outer side panels — visible from the outside of the closet */}
+      <mesh position={[-0.7, 0, 0]} castShadow>
+        <boxGeometry args={[0.04, 2.1, 0.55]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      <mesh position={[0.7, 0, 0]} castShadow>
+        <boxGeometry args={[0.04, 2.1, 0.55]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+      </mesh>
+      {/* Doors only render when closet is CLOSED. When open, doors disappear
+          entirely so the player can see straight through to the tape inside. */}
+      {!open && (
+        <>
+          {/* Left door */}
+          <mesh position={[-0.35, 0, 0.28]} castShadow>
+            <boxGeometry args={[0.69, 1.95, 0.04]} />
+            <meshStandardMaterial color="#3a2418" roughness={0.85} />
+          </mesh>
+          {/* Left door inset panels */}
+          <mesh position={[-0.35, 0.45, 0.302]}>
+            <boxGeometry args={[0.55, 0.65, 0.005]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+          </mesh>
+          <mesh position={[-0.35, -0.45, 0.302]}>
+            <boxGeometry args={[0.55, 0.65, 0.005]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+          </mesh>
+          {/* Left doorknob */}
+          <mesh position={[-0.05, 0, 0.32]}>
+            <sphereGeometry args={[0.035, 12, 12]} />
+            <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+          </mesh>
+          {/* Right door */}
+          <mesh position={[0.35, 0, 0.28]} castShadow>
+            <boxGeometry args={[0.69, 1.95, 0.04]} />
+            <meshStandardMaterial color="#3a2418" roughness={0.85} />
+          </mesh>
+          {/* Right door inset panels */}
+          <mesh position={[0.35, 0.45, 0.302]}>
+            <boxGeometry args={[0.55, 0.65, 0.005]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+          </mesh>
+          <mesh position={[0.35, -0.45, 0.302]}>
+            <boxGeometry args={[0.55, 0.65, 0.005]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.85} />
+          </mesh>
+          {/* Right doorknob */}
+          <mesh position={[0.05, 0, 0.32]}>
+            <sphereGeometry args={[0.035, 12, 12]} />
+            <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+          </mesh>
+        </>
+      )}
+      {/* Interior contents — visible only when closet is open */}
+      {open && (
+        <>
+          {/* Hanging rod across the upper interior */}
+          <mesh position={[0, 0.78, -0.1]}>
+            <cylinderGeometry args={[0.012, 0.012, 1.3, 8]} />
+            <meshStandardMaterial color="#a0763a" metalness={0.6} roughness={0.4} />
+          </mesh>
+          {/* Three garments hanging at slight offsets — wider, more visible */}
+          <HangingGarment position={[-0.42, 0.12, -0.08]} color="#2a1810" width={0.36} height={1.1} />
+          <HangingGarment position={[-0.05, 0.10, -0.05]} color="#1a1814" width={0.34} height={1.0} tilt={-0.04} />
+          <HangingGarment position={[0.38, 0.14, -0.08]} color="#3a1a08" width={0.36} height={1.05} tilt={0.05} />
+          {/* Shelf above the rod with stacked boxes */}
+          <mesh position={[0, 0.92, -0.08]}>
+            <boxGeometry args={[1.32, 0.025, 0.4]} />
+            <meshStandardMaterial color="#241510" roughness={0.9} />
+          </mesh>
+          <mesh position={[-0.35, 0.99, -0.1]} castShadow>
+            <boxGeometry args={[0.42, 0.16, 0.34]} />
+            <meshStandardMaterial color="#3a2418" roughness={0.95} />
+          </mesh>
+          <mesh position={[0.25, 0.98, -0.05]} castShadow>
+            <boxGeometry args={[0.32, 0.14, 0.28]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+          </mesh>
+          {/* Pair of shoes on the floor */}
+          <mesh position={[-0.32, -0.96, 0.08]} castShadow>
+            <boxGeometry args={[0.18, 0.08, 0.32]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+          </mesh>
+          <mesh position={[-0.1, -0.96, 0.08]} castShadow>
+            <boxGeometry args={[0.18, 0.08, 0.32]} />
+            <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+          </mesh>
+          {/* Hatbox on the floor */}
+          <mesh position={[0.4, -0.92, -0.08]} castShadow>
+            <cylinderGeometry args={[0.15, 0.15, 0.18, 16]} />
+            <meshStandardMaterial color="#5a3818" roughness={0.85} />
+          </mesh>
+          {/* Warm sodium glow inside — pools light around the floor where the tape sits */}
+          <pointLight
+            position={[0.1, -0.5, 0.15]}
+            intensity={1.2}
+            distance={1.3}
+            color="#ffd9a0"
+            castShadow={false}
+          />
+          {/* A faint cooler fill light from up high to outline the garments */}
+          <pointLight
+            position={[0, 0.6, 0.15]}
+            intensity={0.4}
+            distance={1}
+            color="#7088a0"
+            castShadow={false}
+          />
+        </>
+      )}
+    </group>
+  );
+}
+
+function PolaroidWall({ position }: { position: [number, number, number] }) {
+  const polTex = useMemo(() => makePolaroidTexture(), []);
+  // 3x3 grid of polaroids on the east wall
+  const slots = [-0.5, 0, 0.5];
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {slots.map((y) =>
+        slots.map((x) => (
+          <mesh
+            key={`${x}-${y}`}
+            position={[x * 0.45, y * 0.45, 0.005]}
+            rotation={[0, 0, (Math.random() - 0.5) * 0.08]}
+          >
+            <planeGeometry args={[0.32, 0.38]} />
+            <meshStandardMaterial map={polTex} roughness={0.85} />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+}
+
+function ChestFreezer({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.4, 0.85, 0.7]} />
+        <meshStandardMaterial color="#c8c4b8" roughness={0.7} />
+      </mesh>
+      {/* Lid */}
+      <mesh castShadow position={[0, 0.43, 0]}>
+        <boxGeometry args={[1.42, 0.04, 0.72]} />
+        <meshStandardMaterial color="#a8a499" roughness={0.7} />
+      </mesh>
+      {/* Padlock */}
+      <mesh castShadow position={[0, 0.43, 0.36]}>
+        <boxGeometry args={[0.06, 0.08, 0.025]} />
+        <meshStandardMaterial color="#1a1a1a" metalness={0.6} roughness={0.4} />
+      </mesh>
+      {/* Latch */}
+      <mesh position={[0, 0.43, 0.32]}>
+        <boxGeometry args={[0.12, 0.02, 0.08]} />
+        <meshStandardMaterial color="#5a5550" metalness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+function FromHellLetter({ position }: { position: [number, number, number] }) {
+  const tex = useMemo(() => makeFromHellLetterTexture(), []);
+  return (
+    <mesh
+      position={position}
+      rotation={[-Math.PI / 2, 0, 0.18]}
+      castShadow
+    >
+      <planeGeometry args={[0.22, 0.28]} />
+      <meshStandardMaterial map={tex} roughness={0.85} />
+    </mesh>
+  );
+}
+
+function makePolaroidTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 160;
+  const ctx = c.getContext("2d")!;
+  // White polaroid border
+  ctx.fillStyle = "#e8e2d2";
+  ctx.fillRect(0, 0, 128, 160);
+  // Photo area
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(8, 8, 112, 120);
+  // Faked face — dark oval on a slightly brighter background
+  const grad = ctx.createRadialGradient(64, 60, 5, 64, 60, 50);
+  grad.addColorStop(0, "#5a4838");
+  grad.addColorStop(1, "#1a1208");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(64, 60, 30, 38, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Big red X across the entire photo (BTK trophy convention)
+  ctx.strokeStyle = "rgba(140, 20, 20, 0.92)";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(8, 8);
+  ctx.lineTo(120, 128);
+  ctx.moveTo(120, 8);
+  ctx.lineTo(8, 128);
+  ctx.stroke();
+  // Caption
+  ctx.fillStyle = "#1a0f08";
+  ctx.font = "italic 14px serif";
+  ctx.textAlign = "center";
+  ctx.fillText("apt 3B — '" + (60 + Math.floor(Math.random() * 40)), 64, 148);
+  return new CanvasTexture(c);
+}
+
+function makeFromHellLetterTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 220;
+  c.height = 280;
+  const ctx = c.getContext("2d")!;
+  // Aged paper
+  const grad = ctx.createLinearGradient(0, 0, 0, 280);
+  grad.addColorStop(0, "#d8d2c2");
+  grad.addColorStop(1, "#a09684");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 220, 280);
+  // Coffee stain
+  const stain = ctx.createRadialGradient(160, 180, 5, 160, 180, 50);
+  stain.addColorStop(0, "rgba(80, 40, 20, 0.45)");
+  stain.addColorStop(1, "rgba(80, 40, 20, 0)");
+  ctx.fillStyle = stain;
+  ctx.fillRect(110, 130, 100, 100);
+  // Heading in red
+  ctx.fillStyle = "#7a1010";
+  ctx.font = "italic bold 22px serif";
+  ctx.textAlign = "left";
+  ctx.fillText("From Hell", 20, 36);
+  // Body text — scratchy hand-drawn lines
+  ctx.fillStyle = "rgba(40, 20, 10, 0.8)";
+  for (let i = 0; i < 8; i++) {
+    const y = 70 + i * 22;
+    ctx.fillRect(20, y, 140 + Math.random() * 50, 3);
+  }
+  // Signature
+  ctx.fillStyle = "#7a1010";
+  ctx.font = "italic 18px serif";
+  ctx.fillText("yrs truly,", 20, 248);
+  ctx.fillText("M.", 20, 268);
+  return new CanvasTexture(c);
+}
+
+function MedicineCabinet({ position }: { position: [number, number, number] }) {
+  const solved = usePuzzleStore((s) => s.solvedPuzzles.has("medicine-cabinet"));
+  return (
+    <group position={position} rotation={[0, Math.PI / 2, 0]}>
+      {/* Cabinet body */}
+      <mesh castShadow>
+        <boxGeometry args={[0.5, 0.7, 0.18]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
+      </mesh>
+      {/* Mirror door — slightly different when solved (open / dark inside) */}
+      <mesh position={[0, 0, 0.092]}>
+        <boxGeometry args={[0.46, 0.66, 0.01]} />
+        <meshStandardMaterial
+          color={solved ? "#0a0608" : "#a8b8c8"}
+          metalness={solved ? 0.0 : 0.6}
+          roughness={solved ? 0.95 : 0.15}
+        />
+      </mesh>
+      {/* Knob */}
+      <mesh position={[0.18, 0, 0.105]}>
+        <sphereGeometry args={[0.018, 10, 10]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * The painted color "dream" mural on the wall — the hidden answer to the
+ * color-matcher puzzle. Five colored squares painted in a row. Player
+ * has to find this and remember the order.
+ *
+ * MUST stay in sync with TARGET in src/ui/ColorMatcher.tsx → currently
+ * [Amber, Crimson, Indigo, Forest, Amber] = indices [2, 0, 3, 1, 2].
+ */
+function ColorCodeMural({ position }: { position: [number, number, number] }) {
+  const COLORS = ["#7a1010", "#1a4438", "#a0763a", "#1a2a48"];
+  const TARGET = [2, 0, 3, 1, 2];
+  return (
+    <group position={position}>
+      {/* Painted backdrop — slightly darker patch on the wall */}
+      <mesh position={[0, 0, 0.005]}>
+        <planeGeometry args={[1.4, 0.4]} />
+        <meshStandardMaterial color="#2a2a26" roughness={0.95} />
+      </mesh>
+      {/* 5 painted squares in order */}
+      {TARGET.map((c, i) => (
+        <mesh key={i} position={[-0.55 + i * 0.275, 0, 0.008]}>
+          <planeGeometry args={[0.22, 0.28]} />
+          <meshStandardMaterial
+            color={COLORS[c]}
+            emissive={COLORS[c]}
+            emissiveIntensity={0.25}
+            roughness={0.85}
+          />
+        </mesh>
+      ))}
+      {/* Hand-scrawled "DREAM" label below */}
+      <mesh position={[0, -0.27, 0.008]}>
+        <planeGeometry args={[0.55, 0.06]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.95} />
+      </mesh>
+    </group>
+  );
+}
+
+function ColorPanel({ position }: { position: [number, number, number] }) {
+  const solved = usePuzzleStore((s) => s.solvedPuzzles.has("color-matcher"));
+  const COLORS = ["#7a1010", "#1a4438", "#a0763a", "#1a2a48"];
+  return (
+    <group position={position} rotation={[0, Math.PI, 0]}>
+      {/* Backplate */}
+      <mesh castShadow>
+        <boxGeometry args={[0.7, 0.32, 0.05]} />
+        <meshStandardMaterial color="#1a0f08" roughness={0.7} />
+      </mesh>
+      {/* 5 swatches in a row, faintly emissive */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh key={i} position={[-0.28 + i * 0.14, 0, 0.028]}>
+          <planeGeometry args={[0.12, 0.18]} />
+          <meshStandardMaterial
+            color={COLORS[i % COLORS.length]}
+            emissive={COLORS[i % COLORS.length]}
+            emissiveIntensity={solved ? 0.5 : 0.15}
+            roughness={0.4}
+          />
+        </mesh>
+      ))}
+      {/* Tiny indicator LED */}
+      <mesh position={[0.31, 0.12, 0.03]}>
+        <sphereGeometry args={[0.012, 8, 8]} />
+        <meshStandardMaterial
+          color={solved ? "#3aff7a" : "#7a1010"}
+          emissive={solved ? "#3aff7a" : "#7a1010"}
+          emissiveIntensity={1}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function FrontDoor({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.95, 2.1, 0.06]} />
+        <meshStandardMaterial color="#2a1208" roughness={0.85} />
+      </mesh>
+      <mesh position={[0.35, 0, 0.045]}>
+        <sphereGeometry args={[0.04, 12, 12]} />
+        <meshStandardMaterial color="#a0763a" metalness={0.7} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 1.1, -0.005]}>
+        <boxGeometry args={[1.05, 0.08, 0.05]} />
+        <meshStandardMaterial color="#1a0f08" />
+      </mesh>
+    </group>
+  );
+}
+
+/* ============================================================ */
+/* Procedural textures                                          */
+/* ============================================================ */
+
+function makeKitchenTileTexture(): CanvasTexture {
+  const SIZE = 512;
+  const c = document.createElement("canvas");
+  c.width = SIZE;
+  c.height = SIZE;
+  const ctx = c.getContext("2d")!;
+  // Base
+  ctx.fillStyle = "#3a3833";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  // Tile pattern
+  const tile = 64;
+  for (let y = 0; y < SIZE; y += tile) {
+    for (let x = 0; x < SIZE; x += tile) {
+      const shade = 50 + Math.floor(Math.random() * 25);
+      ctx.fillStyle = `rgb(${shade + 4}, ${shade + 2}, ${shade})`;
+      ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+      // Grout
+      ctx.fillStyle = "#0a0808";
+      ctx.fillRect(x, y, tile, 2);
+      ctx.fillRect(x, y, 2, tile);
+    }
+  }
+  // Stains and grime
+  for (let i = 0; i < 8; i++) {
+    const cx = Math.random() * SIZE;
+    const cy = Math.random() * SIZE;
+    const r = 15 + Math.random() * 50;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, "rgba(40, 20, 10, 0.45)");
+    g.addColorStop(1, "rgba(40, 20, 10, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(2, 2);
+  return t;
+}
+
+function makeKitchenWallTexture(): CanvasTexture {
+  const SIZE = 512;
+  const c = document.createElement("canvas");
+  c.width = SIZE;
+  c.height = SIZE;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#3a3530";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  // Subway tile pattern in lower half
+  const halfH = SIZE / 2;
+  const tw = 56;
+  const th = 28;
+  for (let y = halfH; y < SIZE; y += th) {
+    const offset = ((y - halfH) / th) % 2 === 0 ? 0 : tw / 2;
+    for (let x = -offset; x < SIZE; x += tw) {
+      ctx.fillStyle = "#a09684";
+      ctx.fillRect(x + 1, y + 1, tw - 2, th - 2);
+      // Grout
+      ctx.fillStyle = "#1a1816";
+      ctx.fillRect(x, y, tw, 1);
+      ctx.fillRect(x, y, 1, th);
+    }
+  }
+  // Above tiles, distressed paint
+  ctx.fillStyle = "rgba(0,0,0,0.18)";
+  for (let i = 0; i < 30; i++) {
+    ctx.fillRect(Math.random() * SIZE, Math.random() * halfH, 3, 1);
+  }
+  // Water stains in upper half
+  for (let i = 0; i < 4; i++) {
+    const cx = Math.random() * SIZE;
+    const cy = Math.random() * halfH;
+    const r = 50 + Math.random() * 80;
+    const g = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
+    g.addColorStop(0, "rgba(60, 30, 10, 0.5)");
+    g.addColorStop(1, "rgba(60, 30, 10, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(1.5, 1);
+  return t;
+}
+
+function makeNumberTexture(label: string): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#a0763a";
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = "#5a3818";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 124, 124);
+  ctx.fillStyle = "#1a0f08";
+  ctx.font = "bold 80px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 64, 70);
+  return new CanvasTexture(c);
+}
