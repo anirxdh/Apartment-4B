@@ -1,0 +1,221 @@
+/**
+ * Per-scene physics + spawn + interaction trigger config.
+ *
+ * Coordinates are world-space. The Player reads SCENE_CONFIG[currentScene]
+ * each frame to know what to collide against and what triggers exist.
+ */
+import type { SceneId } from "../state/gameStore";
+import type { PuzzleId, TapeId } from "../state/puzzleStore";
+
+export interface AABB {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export type TriggerKind = "scene" | "tape" | "puzzle" | "ending";
+
+export interface Trigger {
+  kind: TriggerKind;
+  position: [number, number, number];
+  radius: number;
+  prompt: string;
+  /** SceneId for kind="scene", TapeId for kind="tape", PuzzleId otherwise. */
+  payload: string;
+  /** Trigger only activates after this tape is collected. */
+  requiredTape?: TapeId;
+  /** Trigger only activates after this puzzle is solved. */
+  requiredPuzzle?: PuzzleId;
+}
+
+export interface SpawnConfig {
+  position: [number, number, number];
+  /** Yaw in radians: 0 = looking down -Z. */
+  yaw: number;
+}
+
+export interface SceneConfig {
+  bounds: AABB;
+  obstacles: AABB[];
+  spawn: SpawnConfig;
+  triggers: Trigger[];
+}
+
+export const PLAYER_RADIUS = 0.32;
+
+/* ============================================================ */
+/* Apartment 3B (the player's apartment — wake scene)           */
+/* ============================================================ */
+
+const APT_3B_BOUNDS: AABB = {
+  minX: -4.7,
+  maxX: 4.7,
+  minZ: -4.7,
+  maxZ: 4.7,
+};
+
+const APT_3B_OBSTACLES: AABB[] = [
+  box(0, -2, 2.2, 0.95),     // couch
+  box(0, -0.6, 1.0, 0.6),    // coffee table
+  box(3.2, -3, 0.55, 0.55),  // end table
+  box(0, 3.2, 1.6, 0.4),     // TV stand
+  box(-4.5, -3, 0.4, 1.2),   // bookshelf
+  box(4.4, 2.5, 0.5, 0.5),   // houseplant
+  box(-3, 1.2, 1.4, 0.9),    // dining table
+  box(-3, 1.9, 0.45, 0.45),  // dining chair
+  box(-4.6, -1, 0.6, 2),     // kitchen counter
+];
+
+/* ============================================================ */
+/* Stairs / upper landing (the connector)                       */
+/* ============================================================ */
+
+const STAIRS_BOUNDS: AABB = {
+  minX: -1.4,
+  maxX: 1.4,
+  minZ: -4.7,
+  maxZ: 4.7,
+};
+
+const STAIRS_OBSTACLES: AABB[] = [
+  // Railing on the right side suggesting stairs going down behind player
+  box(1.2, 3.5, 0.1, 1.5),
+];
+
+/* ============================================================ */
+/* Apartment 4B (Margaret's apartment — kitchen scene)          */
+/* ============================================================ */
+
+const APT_4B_BOUNDS: AABB = {
+  minX: -4.7,
+  maxX: 4.7,
+  minZ: -4.7,
+  maxZ: 4.7,
+};
+
+const APT_4B_OBSTACLES: AABB[] = [
+  // Kitchen island
+  box(0, -1, 2.4, 1.0),
+  // Counter along west wall
+  box(-4.5, 0, 0.6, 4),
+  // Counter along north wall
+  box(0, -4.5, 4, 0.6),
+  // Refrigerator (north-east corner)
+  box(3.5, -4.3, 1.0, 0.8),
+  // Dining table
+  box(2.5, 2, 1.4, 0.9),
+  // Margaret's body — center of kitchen, blocks walking through her
+  box(-1.2, -1.8, 0.6, 1.4),
+  // Closet (east wall) — after rotation -π/2: 0.55 wide along X, 1.4 along Z
+  box(4.5, -2, 0.55, 1.4),
+];
+
+/* ============================================================ */
+/* SCENE CONFIG MAP                                              */
+/* ============================================================ */
+
+export const SCENE_CONFIG: Record<SceneId, SceneConfig> = {
+  apt3b: {
+    bounds: APT_3B_BOUNDS,
+    obstacles: APT_3B_OBSTACLES,
+    spawn: { position: [0, 1.6, 1.5], yaw: 0 },
+    triggers: [
+      {
+        kind: "scene",
+        position: [-4.5, 1.0, 3.2],
+        radius: 1.4,
+        prompt: "[E] Leave Apartment",
+        payload: "stairs",
+      },
+    ],
+  },
+  stairs: {
+    bounds: STAIRS_BOUNDS,
+    obstacles: STAIRS_OBSTACLES,
+    // Spawn at the south end facing north (-Z) toward the 4B door
+    spawn: { position: [0, 1.6, 4], yaw: 0 },
+    triggers: [
+      {
+        kind: "scene",
+        position: [0, 1.0, -4.3],
+        radius: 1.4,
+        prompt: "[E] Open Apartment 4B",
+        payload: "apt4b",
+      },
+    ],
+  },
+  apt4b: {
+    bounds: APT_4B_BOUNDS,
+    obstacles: APT_4B_OBSTACLES,
+    // Spawn just inside the door (south end) facing north toward Margaret's body
+    spawn: { position: [0, 1.6, 4], yaw: 0 },
+    triggers: [
+      { kind: "tape", position: [1.5, 1.0, -4.4],   radius: 1.0, prompt: "[E] Pick up tape", payload: "tape-1" },
+      // Tape 2 — appears inside the medicine cabinet after unlocking it
+      { kind: "tape", position: [-4.5, 1.4, 1.0],   radius: 1.0, prompt: "[E] Take tape from cabinet", payload: "tape-2" },
+      // Tape 3 — on the closet floor, east wall, visible once closet is unlocked
+      { kind: "tape", position: [4.4, 0.4, -2.0],   radius: 1.4, prompt: "[E] Take tape from closet", payload: "tape-3" },
+      // Tapes 4–6 — sequential after tape-3
+      { kind: "tape", position: [0,   1.0, -1],     radius: 1.0, prompt: "[E] Pick up tape", payload: "tape-4" },
+      { kind: "tape", position: [3.5, 1.78, -4.3],  radius: 1.0, prompt: "[E] Pick up tape", payload: "tape-5" },
+      { kind: "tape", position: [-0.2, 0.15, -1.0], radius: 1.0, prompt: "[E] Pick up tape", payload: "tape-6" },
+      // Puzzle: medicine cabinet on west wall — only after tape-1 collected
+      { kind: "puzzle", position: [-4.3, 1.4, 1.0], radius: 1.2, prompt: "[E] Open medicine cabinet", payload: "medicine-cabinet", requiredTape: "tape-1" },
+      // Puzzle: closet on east wall — only after tape-2 collected
+      { kind: "puzzle", position: [4.3, 1.0, -2.0], radius: 1.4, prompt: "[E] Open closet", payload: "closet", requiredTape: "tape-2" },
+      // Puzzle: color-matcher panel — only after tape-3 collected
+      { kind: "puzzle", position: [-2.0, 1.4, 4.85], radius: 1.2, prompt: "[E] Examine color panel", payload: "color-matcher", requiredTape: "tape-3" },
+      // Front door — appears only after both puzzles solved (Player checks hasFrontDoorKey)
+      { kind: "ending", position: [0, 1.0, 4.4], radius: 1.4, prompt: "[E] Insert key. Open front door.", payload: "front-door" },
+    ],
+  },
+};
+
+/* ============================================================ */
+/* Helpers                                                       */
+/* ============================================================ */
+
+function box(cx: number, cz: number, w: number, d: number): AABB {
+  const margin = 0.08;
+  return {
+    minX: cx - w / 2 - margin,
+    maxX: cx + w / 2 + margin,
+    minZ: cz - d / 2 - margin,
+    maxZ: cz + d / 2 + margin,
+  };
+}
+
+/**
+ * Resolve player movement against bounds + obstacles.
+ * Returns clamped XZ position. Doesn't touch Y.
+ */
+export function resolveCollision(
+  newX: number,
+  newZ: number,
+  bounds: AABB,
+  obstacles: AABB[],
+  radius = PLAYER_RADIUS,
+): { x: number; z: number } {
+  let x = Math.max(bounds.minX + radius, Math.min(bounds.maxX - radius, newX));
+  let z = Math.max(bounds.minZ + radius, Math.min(bounds.maxZ - radius, newZ));
+
+  for (const o of obstacles) {
+    const insideX = x > o.minX - radius && x < o.maxX + radius;
+    const insideZ = z > o.minZ - radius && z < o.maxZ + radius;
+    if (!insideX || !insideZ) continue;
+
+    const pushLeft = x - (o.minX - radius);
+    const pushRight = (o.maxX + radius) - x;
+    const pushBack = z - (o.minZ - radius);
+    const pushFront = (o.maxZ + radius) - z;
+
+    const min = Math.min(pushLeft, pushRight, pushBack, pushFront);
+    if (min === pushLeft) x = o.minX - radius;
+    else if (min === pushRight) x = o.maxX + radius;
+    else if (min === pushBack) z = o.minZ - radius;
+    else z = o.maxZ + radius;
+  }
+
+  return { x, z };
+}
