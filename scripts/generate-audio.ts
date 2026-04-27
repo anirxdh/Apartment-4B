@@ -255,11 +255,13 @@ async function main() {
   await mkdir(MUSIC_DIR, { recursive: true });
   await mkdir(SFX_DIR, { recursive: true });
 
-  console.log("\n=== Margaret tapes (Mora) ===");
+  console.log("\n=== Mrs. Hollis tapes + ending lines ===");
   for (const t of TAPES) {
+    // Per-line voice override; defaults to Mora (Mrs. Hollis) otherwise.
+    const voiceId = (t as { voiceId?: string }).voiceId ?? MARGARET_ID;
     await writeIfMissing(join(TAPES_DIR, `${t.id}.mp3`), () =>
       tts({
-        voiceId: MARGARET_ID,
+        voiceId,
         text: t.text,
         stability: t.stability,
         similarity: t.similarity,
