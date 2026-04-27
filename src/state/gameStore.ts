@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 export type GamePhase =
   | "intro"
   | "wake"
@@ -9,17 +11,49 @@ export type GamePhase =
   | "jumpscare"
   | "loop";
 
+export type SceneId = "apt3b" | "stairs" | "apt4b";
+
+export interface ActiveInteraction {
+  kind: "scene" | "tape" | "puzzle" | "ending";
+  prompt: string;
+  payload: string;
+}
+
 interface GameState {
   phase: GamePhase;
   loopCount: number;
   paused: boolean;
   started: boolean;
+  lighterOn: boolean;
+  moving: boolean;
+  scene: SceneId;
+  transitioning: boolean;
+  activeInteraction: ActiveInteraction | null;
+  openPuzzle: string | null;
+  endingActive: boolean;
+  coldOpenComplete: boolean;
+  showEntryVideo: boolean;
+  entryVideoComplete: boolean;
+  /** 1.0 = full battery, 0.0 = dead. Drops continuously while in-game. */
+  lighterBattery: number;
   setPhase: (phase: GamePhase) => void;
   start: () => void;
   pause: () => void;
   resume: () => void;
   restart: () => void;
   incrementLoop: () => void;
+  toggleLighter: () => void;
+  setLighter: (on: boolean) => void;
+  setMoving: (v: boolean) => void;
+  transitionTo: (target: SceneId) => Promise<void>;
+  setActiveInteraction: (i: ActiveInteraction | null) => void;
+  openPuzzleModal: (puzzleId: string | null) => void;
+  triggerEnding: () => void;
+  completeColdOpen: () => void;
+  startEntryVideo: () => void;
+  completeEntryVideo: () => void;
+  setLighterBattery: (n: number) => void;
+  resetForLoop: () => void;
 }
 
 export const useGameStore = create<GameState>()(
@@ -28,18 +62,83 @@ export const useGameStore = create<GameState>()(
     loopCount: 0,
     paused: false,
     started: false,
+    lighterOn: true,
+    moving: false,
+    scene: "apt3b",
+    transitioning: false,
+    activeInteraction: null,
+    openPuzzle: null,
+    endingActive: false,
+    coldOpenComplete: false,
+    showEntryVideo: false,
+    entryVideoComplete: false,
+    lighterBattery: 1.0,
     setPhase: (phase) => set({ phase }),
-    start: () => set({ started: true, phase: "wake" }),
-    pause: () => set({ paused: true }),
+    start: () =>
+      set({
+        started: true,
+        phase: "wake",
+        lighterOn: true,
+        scene: "apt3b",
+      }),
+    pause: () => set({ paused: true, moving: false }),
     resume: () => set({ paused: false }),
-    restart: () =>
+    restart: () => {
+      // Full reset to wake-on-couch state. Puzzles + tapes wiped.
+      // Bumping loopCount triggers the camera-reset effect in Player.
+      const cur = useGameStore.getState();
       set({
         phase: "wake",
-        loopCount: 0,
+        loopCount: cur.loopCount + 1,
         paused: false,
         started: true,
-      }),
+        lighterOn: true,
+        moving: false,
+        scene: "apt3b",
+        activeInteraction: null,
+        openPuzzle: null,
+        endingActive: false,
+        coldOpenComplete: true,
+        showEntryVideo: false,
+        entryVideoComplete: false,
+        lighterBattery: 1.0,
+      });
+      // Reset puzzle/tape progress so the new run starts clean
+      import("./puzzleStore").then((m) => m.usePuzzleStore.getState().resetAll());
+    },
     incrementLoop: () =>
-      set((s) => ({ loopCount: s.loopCount + 1, phase: "wake" })),
+      set((s) => ({
+        loopCount: s.loopCount + 1,
+        phase: "wake",
+        lighterOn: true,
+      })),
+    toggleLighter: () => set((s) => ({ lighterOn: !s.lighterOn })),
+    setLighter: (lighterOn) => set({ lighterOn }),
+    setMoving: (moving) => set({ moving }),
+    transitionTo: async (target) => {
+      const cur = useGameStore.getState();
+      if (cur.transitioning || cur.scene === target) return;
+      set({ transitioning: true, activeInteraction: null, moving: false });
+      await wait(700);
+      set({ scene: target });
+      await wait(500);
+      set({ transitioning: false });
+    },
+    setActiveInteraction: (activeInteraction) => set({ activeInteraction }),
+    openPuzzleModal: (puzzleId: string | null) => set({ openPuzzle: puzzleId }),
+    triggerEnding: () => set({ endingActive: true, activeInteraction: null }),
+    completeColdOpen: () => set({ coldOpenComplete: true }),
+    startEntryVideo: () => set({ showEntryVideo: true }),
+    completeEntryVideo: () =>
+      set({ showEntryVideo: false, entryVideoComplete: true }),
+    setLighterBattery: (lighterBattery) =>
+      set({ lighterBattery: Math.max(0, Math.min(1, lighterBattery)) }),
+    resetForLoop: () =>
+      set({
+        endingActive: false,
+        scene: "apt3b",
+        activeInteraction: null,
+        openPuzzle: null,
+      }),
   })),
 );

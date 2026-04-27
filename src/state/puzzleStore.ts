@@ -1,11 +1,11 @@
 import { create } from "zustand";
+import { subscribeWithSelector } from "zustand/middleware";
 
 export type TapeId = "tape-1" | "tape-2" | "tape-3" | "tape-4" | "tape-5" | "tape-6";
 export type PuzzleId =
   | "medicine-cabinet"
-  | "diary"
-  | "wall-safe"
-  | "floorboard"
+  | "color-matcher"
+  | "closet"
   | "front-door";
 
 interface PuzzleState {
@@ -16,9 +16,10 @@ interface PuzzleState {
   collectTape: (id: TapeId) => void;
   solvePuzzle: (id: PuzzleId) => void;
   setBodyVisible: (v: boolean) => void;
+  resetAll: () => void;
 }
 
-export const usePuzzleStore = create<PuzzleState>((set) => ({
+export const usePuzzleStore = create<PuzzleState>()(subscribeWithSelector((set) => ({
   collectedTapes: new Set(),
   solvedPuzzles: new Set(),
   hasFrontDoorKey: false,
@@ -34,10 +35,22 @@ export const usePuzzleStore = create<PuzzleState>((set) => ({
     set((s) => {
       const next = new Set(s.solvedPuzzles);
       next.add(id);
+      // Front door key requires ALL THREE puzzles solved.
+      const earnedKey =
+        next.has("medicine-cabinet") &&
+        next.has("closet") &&
+        next.has("color-matcher");
       return {
         solvedPuzzles: next,
-        hasFrontDoorKey: id === "front-door" ? true : s.hasFrontDoorKey,
+        hasFrontDoorKey: earnedKey || s.hasFrontDoorKey,
       };
     }),
   setBodyVisible: (bodyVisible) => set({ bodyVisible }),
-}));
+  resetAll: () =>
+    set({
+      collectedTapes: new Set(),
+      solvedPuzzles: new Set(),
+      hasFrontDoorKey: false,
+      bodyVisible: true,
+    }),
+})));
