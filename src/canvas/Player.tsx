@@ -3,7 +3,7 @@ import { PointerLockControls } from "@react-three/drei";
 import { useEffect, useRef } from "react";
 import { Vector3 } from "three";
 import { useGameStore } from "../state/gameStore";
-import { usePuzzleStore, type TapeId } from "../state/puzzleStore";
+import { usePuzzleStore, type PuzzleId, type TapeId } from "../state/puzzleStore";
 import { Lighter } from "./Lighter";
 import { resolveCollision, SCENE_CONFIG } from "../world/obstacles";
 import { TAPES } from "../world/tapes";
@@ -179,7 +179,7 @@ export function Player() {
         const reqTape = TAPES[tapeId]?.requiredTape;
         if (reqTape && !puzzle.collectedTapes.has(reqTape)) continue;
       }
-      if (trig.kind === "puzzle" && puzzle.solvedPuzzles.has(trig.payload as never)) {
+      if (trig.kind === "puzzle" && puzzle.solvedPuzzles.has(trig.payload as PuzzleId)) {
         continue;
       }
       if (trig.kind === "ending" && !puzzle.hasFrontDoorKey) {

@@ -46,11 +46,25 @@ class AudioManagerImpl {
   play(id: string, src: string, opts: PlayOptions = {}): () => void {
     const bus = opts.bus ?? "sfx";
     const baseVol = opts.volume ?? 1;
+    const looping = opts.loop ?? false;
+    const userOnEnd = opts.onEnd;
     const sound = new Howl({
       src: [src],
-      loop: opts.loop ?? false,
+      loop: looping,
       volume: baseVol * this.busGains[bus],
-      onend: opts.onEnd,
+      onend: () => {
+        // Auto-evict non-looping sounds from the active map so it doesn't
+        // grow unbounded as one-shot SFX accumulate.
+        if (!looping) {
+          this.active.delete(id);
+          try {
+            sound.unload();
+          } catch {
+            /* noop */
+          }
+        }
+        userOnEnd?.();
+      },
     });
     sound.play();
     if (opts.fadeMs) {
