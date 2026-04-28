@@ -12,9 +12,12 @@ export interface AABB {
   maxX: number;
   minZ: number;
   maxZ: number;
+  /** Optional id used to filter out conditional obstacles (e.g. body that
+   *  disappears partway through the game). */
+  id?: string;
 }
 
-export type TriggerKind = "scene" | "tape" | "puzzle" | "ending";
+export type TriggerKind = "scene" | "tape" | "puzzle" | "ending" | "key";
 
 export interface Trigger {
   kind: TriggerKind;
@@ -107,8 +110,9 @@ const APT_4B_OBSTACLES: AABB[] = [
   box(3.5, -4.3, 1.0, 0.8),
   // Dining table
   box(2.5, 2, 1.4, 0.9),
-  // Margaret's body — center of kitchen
-  box(-1.2, -1.8, 0.6, 1.4),
+  // Margaret's body — center of kitchen. Removed dynamically once she
+  // disappears (after tape-4) so the player can walk to the key spawn.
+  withId(box(-1.2, -1.8, 0.6, 1.4), "margaret-body"),
   // Closet (east wall, original kitchen side) — 0.55 wide along X, 1.4 along Z
   box(4.5, -2, 0.55, 1.4),
   // East wall partition between kitchen and bedroom — broken by doorway
@@ -118,15 +122,16 @@ const APT_4B_OBSTACLES: AABB[] = [
 
 // Replace last entry with two segments forming the partition with a doorway gap.
 APT_4B_OBSTACLES.pop();
-// North segment of partition: z = -4.7 to -3.0 (blocks fridge / counter side)
-APT_4B_OBSTACLES.push(box(5, -3.85, 0.15, 1.7));
-// South segment: z = -1.5 to 4.7 (blocks the rest)
-APT_4B_OBSTACLES.push(box(5, 1.6, 0.15, 6.2));
+// North segment of partition: z = -4.7 to z = 2.0 (long stretch covering closet area)
+APT_4B_OBSTACLES.push(box(5, -1.35, 0.15, 6.7));
+// South segment: z = 3.5 to z = 4.7 (short stub south of new doorway)
+APT_4B_OBSTACLES.push(box(5, 4.1, 0.15, 1.2));
 // Bedroom furniture
 APT_4B_OBSTACLES.push(box(7.5, -3.8, 2.0, 1.4)); // bed
 APT_4B_OBSTACLES.push(box(6.0, -3.8, 0.5, 0.5)); // nightstand
 APT_4B_OBSTACLES.push(box(8.5, 0.5, 0.6, 1.4)); // tall dresser/wardrobe (east wall)
-APT_4B_OBSTACLES.push(box(7.0, 3.5, 0.5, 0.8)); // rocking chair
+APT_4B_OBSTACLES.push(box(6.5, -1.0, 0.5, 0.8)); // rocking chair (mid-bedroom, clear of doorway)
+APT_4B_OBSTACLES.push(box(7.5, -2.4, 0.6, 0.4)); // wooden chest (foot of bed)
 
 /* ============================================================ */
 /* SCENE CONFIG MAP                                              */
@@ -173,19 +178,22 @@ export const SCENE_CONFIG: Record<SceneId, SceneConfig> = {
       { kind: "tape", position: [-4.5, 1.4, 1.0],   radius: 1.0, prompt: "[E] Take tape from cabinet", payload: "tape-2" },
       // Tape 3 — on the closet floor, east wall, visible once closet is unlocked
       { kind: "tape", position: [4.4, 0.4, -2.0],   radius: 1.4, prompt: "[E] Take tape from closet", payload: "tape-3" },
-      // Tape 4 — inside the wooden chest on the dining table (after chest unlock)
-      { kind: "tape", position: [2.5, 0.6, 2.0],    radius: 1.0, prompt: "[E] Take tape from chest", payload: "tape-4" },
+      // Tape 4 — inside the wooden chest in the bedroom (after chest unlock)
+      { kind: "tape", position: [7.5, 0.32, -2.4], radius: 1.0, prompt: "[E] Take tape from chest", payload: "tape-4" },
       // Tape 5 — top of the refrigerator (after color-matcher solve)
       { kind: "tape", position: [3.5, 1.78, -4.3],  radius: 1.1, prompt: "[E] Pick up tape", payload: "tape-5" },
       // Puzzle: medicine cabinet on west wall — only after tape-1 collected
       { kind: "puzzle", position: [-4.3, 1.4, 1.0], radius: 1.2, prompt: "[E] Open medicine cabinet", payload: "medicine-cabinet", requiredTape: "tape-1" },
       // Puzzle: closet on east wall — only after tape-2 collected
       { kind: "puzzle", position: [4.3, 1.0, -2.0], radius: 1.4, prompt: "[E] Open closet", payload: "closet", requiredTape: "tape-2" },
-      // Puzzle: wooden chest on the dining table — only after tape-3 collected
-      { kind: "puzzle", position: [2.5, 0.5, 2.0],  radius: 1.4, prompt: "[E] Open the chest", payload: "chest", requiredTape: "tape-3" },
+      // Puzzle: wooden chest at the foot of the bedroom bed — only after tape-3 collected
+      { kind: "puzzle", position: [7.5, 0.32, -2.4], radius: 1.4, prompt: "[E] Open the chest", payload: "chest", requiredTape: "tape-3" },
       // Puzzle: color-matcher panel — only after tape-4 collected
       { kind: "puzzle", position: [-2.0, 1.4, 4.85], radius: 1.2, prompt: "[E] Examine color panel", payload: "color-matcher", requiredTape: "tape-4" },
-      // Front door — appears only after both puzzles solved (Player checks hasFrontDoorKey)
+      // Key — spawns at Margaret's body location once tape-5 is collected.
+      // Player must physically pick it up before the front door becomes usable.
+      { kind: "key", position: [-1.2, 0.5, -1.8], radius: 1.4, prompt: "[E] Pick up key", payload: "front-door-key", requiredTape: "tape-5" },
+      // Front door — only fires once the key is in the player's possession.
       { kind: "ending", position: [0, 1.0, 4.4], radius: 1.4, prompt: "[E] Insert key. Open front door.", payload: "front-door" },
     ],
   },
@@ -203,6 +211,10 @@ function box(cx: number, cz: number, w: number, d: number): AABB {
     minZ: cz - d / 2 - margin,
     maxZ: cz + d / 2 + margin,
   };
+}
+
+function withId(aabb: AABB, id: string): AABB {
+  return { ...aabb, id };
 }
 
 /**

@@ -161,30 +161,42 @@ const TAPES = [
   },
   {
     id: "tape-3",
-    // Lived here twenty years, points to the wooden chest, password is birth year
+    // Lived here twenty years, points to the chest in the bedroom. The year
+    // is intentionally NOT spoken — the player must find the calendar on
+    // the bedroom wall and read the year off it themselves.
     text:
-      "I've lived in this building for almost twenty years. Just me and my Leroy, and after he passed, just me. There's a wooden chest on the dining table. Leroy gave it to me. The combination is the year I was born. Nineteen fifty-seven.",
+      "I've lived in this building for almost twenty years. Just me and my Leroy, and after he passed, just me. There's a wooden chest in the bedroom. Leroy gave it to me. The combination is the year I was born.",
     stability: 0.3,
     similarity: 0.78,
     style: 0.4,
   },
   {
     id: "tape-4",
-    // Husband loved colors, hint to fridge
+    // Husband loved colors, hint to spice rack on the kitchen wall
     text:
-      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them everywhere for me. Even on the icebox in the kitchen. Look there. In his order. Then match them on the panel by the door.",
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them on the spice rack — the one above the counter. Five jars in a row, in his order. Match them on the panel by the door.",
     stability: 0.28,
     similarity: 0.78,
     style: 0.45,
   },
   {
     id: "tape-5",
-    // Multi-identity hint, foreshadows the key + Joe reveal
+    // Multi-identity reveal — short. The key location is no longer spoken;
+    // the player has to put two and two together when they see the key.
     text:
-      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. The key is hidden where I last saw myself. You shouldn't have come up here, Joe.",
+      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. You shouldn't have come up here, Joe.",
     stability: 0.45,
     similarity: 0.75,
     style: 0.2,
+  },
+  {
+    id: "joe-reaction",
+    // Joe's reaction line — fires after tape-5 finishes, when the key spawns.
+    text: "Wait... what? Where... where is her body?",
+    stability: 0.4,
+    similarity: 0.78,
+    style: 0.45,
+    voiceId: JOE_VOICE_ID,
   },
   {
     // Plays during the loop ending — the lady's reveal laugh

@@ -14,6 +14,9 @@ export interface TapeData {
   requiredPuzzle?: PuzzleId;
   /** Tape only appears after this earlier tape has been collected. */
   requiredTape?: TapeId;
+  /** Optional reaction line that fires after the tape's voice cue ends.
+   *  Used for Joe's "wait... what? where is her body?" beat after tape-5. */
+  followUp?: { audioUrl: string; transcript: string };
 }
 
 export const TAPES: Record<TapeId, TapeData> = {
@@ -27,7 +30,7 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-2",
     audioUrl: "/audio/tapes/tape-2.mp3",
     transcript:
-      "You found the second one. Good. Now… the closet by the dining table. I hide letters in there. The lock is only three letters. Z. E. D. Zed. Open the closet. Please.",
+      "You found this one. Good. There's another tape inside the closet. The lock is just three little letters. The last letter of the alphabet, then a vowel, then the fourth letter. Spell it out. Quickly.",
     requiredPuzzle: "medicine-cabinet",
     requiredTape: "tape-1",
   },
@@ -35,7 +38,7 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-3",
     audioUrl: "/audio/tapes/tape-3.mp3",
     transcript:
-      "Leroy and I lived here forty years. He passed in '98. His name was the only password he ever used. L-E-R-O-Y. Try… try the diary. The little one. By the bedside.",
+      "I've lived in this building for almost twenty years. Just me and my Leroy, and after he passed, just me. There's a wooden chest in the bedroom. Leroy gave it to me. The combination is the year I was born.",
     requiredPuzzle: "closet",
     requiredTape: "tape-2",
   },
@@ -43,7 +46,7 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-4",
     audioUrl: "/audio/tapes/tape-4.mp3",
     transcript:
-      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them everywhere for me. Even on the icebox in the kitchen. Look there. In his order. Then match them on the panel by the door.",
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them on the spice rack — the one above the counter. Five jars in a row, in his order. Match them on the panel by the door.",
     requiredPuzzle: "chest",
     requiredTape: "tape-3",
   },
@@ -51,9 +54,13 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-5",
     audioUrl: "/audio/tapes/tape-5.mp3",
     transcript:
-      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. The key is hidden where I last saw myself. You shouldn't have come up here, Joe.",
+      "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. You shouldn't have come up here, Joe.",
     requiredPuzzle: "color-matcher",
     requiredTape: "tape-4",
+    followUp: {
+      audioUrl: "/audio/tapes/joe-reaction.mp3",
+      transcript: "Wait... what? Where... where is her body?",
+    },
   },
   "tape-6": {
     id: "tape-6",
