@@ -29,12 +29,12 @@ interface Panel {
 const PANELS: Panel[] = [
   { img: img1, audio: a1, caption: "Joe had been living alone in apartment 3B for almost six months. As far as he knew, the rest of the building was empty." },
   { img: img2, audio: a2, caption: "It started raining sometime around midnight. Joe didn't notice it begin." },
-  { img: img3, audio: a3, caption: "He had been drinking at home all night. He always did, on Tuesdays." },
+  { img: img3, audio: a3, caption: "He had been drinking at home all night." },
   { img: img4, audio: a4, caption: "By one in the morning, he had lost the thread of the night entirely." },
   { img: img5, audio: a5, caption: "He could not even remember falling asleep on the couch." },
   { img: img6, audio: a6, caption: "Then it was two." },
   { img: img7, audio: a7, caption: "" }, // scream — no caption
-  { img: img8, audio: a8, caption: "When he woke, his phone was nowhere. The lighter on the coffee table was the only thing within reach." },
+  { img: img8, audio: a8, caption: "When he woke up, his phone was nowhere to be found. The lighter on the coffee table was the only thing within reach." },
 ];
 
 const PANEL_FALLBACK_MS = 4500;
@@ -82,8 +82,8 @@ export function ColdOpen() {
           const sound = new Howl({
             src: [PANELS[i].audio],
             volume: 1,
-            rate: 1.4,
-            html5: false,
+            rate: 1.25,
+            html5: true,
             onend: () => {
               timeoutId = window.setTimeout(() => playPanel(i + 1), 350);
             },
@@ -102,8 +102,8 @@ export function ColdOpen() {
         const sound = new Howl({
           src: [PANELS[0].audio],
           volume: 1,
-          rate: 1.4,
-          html5: false,
+          rate: 1.25,
+          html5: true,
           onend: () => {
             timeoutId = window.setTimeout(() => playPanel(1), 350);
           },

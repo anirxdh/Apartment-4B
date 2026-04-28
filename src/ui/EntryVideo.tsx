@@ -40,13 +40,13 @@ const PANELS: Panel[] = [
   {
     img: e3,
     audio: audio3,
-    caption: "What… what on earth! I hope I'm dreaming. I need to get out of this place.",
+    caption: "What… what on earth!",
     heartbeat: true,
   },
   {
     img: e4,
     audio: audio4,
-    caption: "The door is locked. I need to find the key and get out of here.",
+    caption: "Ugh! The door is locked! I need to find the key and get out of here.",
     heartbeat: true,
   },
 ];
@@ -125,8 +125,8 @@ export function EntryVideo() {
         const sound = new Howl({
           src: [cfg.audio],
           volume: 1,
-          rate: 1.4,
-          html5: false,
+          rate: 1.25,
+          html5: true,
           onend: () => {
             // End-of-shot SFX (e.g., door slam after shot 1)
             if (cfg.endSfx) {

@@ -55,7 +55,7 @@ const ITEMS: Item[] = [
   {
     filename: "3.mp3",
     voiceId: JOE_ID,
-    text: "What... what on earth! I hope I'm dreaming. I need to get out of this place.",
+    text: "What... what on earth!",
   },
   {
     filename: "3-heartbeat.mp3",
@@ -66,7 +66,7 @@ const ITEMS: Item[] = [
   {
     filename: "4.mp3",
     voiceId: JOE_ID,
-    text: "The door is locked. I need to find the key and get out of here.",
+    text: "Ugh! The door is locked! I need to find the key and get out of here.",
   },
 ];
 

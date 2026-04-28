@@ -44,7 +44,7 @@ const PANELS: Panel[] = [
   },
   {
     n: 3,
-    text: "He had been drinking at home all night. He always did, on Tuesdays.",
+    text: "He had been drinking at home all night.",
   },
   {
     n: 4,
@@ -65,7 +65,7 @@ const PANELS: Panel[] = [
   },
   {
     n: 8,
-    text: "When he woke, his phone was nowhere. The lighter on the coffee table was the only thing within reach.",
+    text: "When he woke up, his phone was nowhere to be found. The lighter on the coffee table was the only thing within reach.",
   },
 ];
 
