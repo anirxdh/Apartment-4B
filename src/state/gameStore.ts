@@ -15,7 +15,7 @@ export type GamePhase =
 export type SceneId = "apt3b" | "stairs" | "apt4b";
 
 export interface ActiveInteraction {
-  kind: "scene" | "tape" | "puzzle" | "ending";
+  kind: "scene" | "tape" | "puzzle" | "ending" | "key";
   prompt: string;
   payload: string;
 }

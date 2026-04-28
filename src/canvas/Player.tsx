@@ -77,11 +77,15 @@ export function Player() {
       if (!tape) return;
       const puzzle = usePuzzleStore.getState();
       if (puzzle.collectedTapes.has(tape.id)) return;
-      playTape(tape.audioUrl, tape.transcript);
+      playTape(tape.audioUrl, tape.transcript, tape.followUp);
       puzzle.collectTape(tape.id);
       s.setActiveInteraction(null);
     } else if (kind === "puzzle") {
       s.openPuzzleModal(payload);
+      s.setActiveInteraction(null);
+    } else if (kind === "key") {
+      // Pick up the front-door key from Margaret's body location.
+      usePuzzleStore.getState().collectKey();
       s.setActiveInteraction(null);
     } else if (kind === "ending") {
       s.triggerEnding();
@@ -133,11 +137,17 @@ export function Player() {
       const targetX = camera.position.x + dirVec.current.x;
       const targetZ = camera.position.z + dirVec.current.z;
       const cfg = SCENE_CONFIG[state.scene];
+      // Filter out conditional obstacles. Margaret's body collision is
+      // removed once she disappears so the player can reach the key.
+      const bodyVisible = usePuzzleStore.getState().bodyVisible;
+      const liveObstacles = bodyVisible
+        ? cfg.obstacles
+        : cfg.obstacles.filter((o) => o.id !== "margaret-body");
       const resolved = resolveCollision(
         targetX,
         targetZ,
         cfg.bounds,
-        cfg.obstacles,
+        liveObstacles,
       );
       camera.position.x = resolved.x;
       camera.position.z = resolved.z;
@@ -184,6 +194,9 @@ export function Player() {
       }
       if (trig.kind === "ending" && !puzzle.hasFrontDoorKey) {
         continue;
+      }
+      if (trig.kind === "key" && puzzle.hasFrontDoorKey) {
+        continue; // already collected
       }
       const dx = camera.position.x - trig.position[0];
       const dz = camera.position.z - trig.position[2];

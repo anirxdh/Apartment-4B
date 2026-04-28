@@ -1,32 +1,39 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Howl } from "howler";
 import { useGameStore } from "../state/gameStore";
+import jumpscareScream from "../audio/VOXScrm-women_screaming_go_a-Elevenlabs.mp3";
 
 /**
- * Ending sequence — fires when the player turns the front-door key.
+ * Ending sequence — fires the moment the player turns the key in the front door.
  *
- *   1. Hard cut to black (overlay)
- *   2. Scream stinger
- *   3. Fade in to title card "APARTMENT 4B"
- *   4. Tap to wake — back on the couch at 2:47 AM, scene reset, loop count++
- *
- * The looped scream over the title is the viral payoff.
+ *   1. Hard cut: full-screen Jumpscare.png ramps to view with violent shake.
+ *   2. Loud scream stinger fires immediately.
+ *   3. After ~2.4s, fade to black + show "Wake again" button.
+ *   4. On click → time-loop reset (existing flow).
  */
 export function EndingSequence() {
   const endingActive = useGameStore((s) => s.endingActive);
   const incrementLoop = useGameStore((s) => s.incrementLoop);
   const resetForLoop = useGameStore((s) => s.resetForLoop);
+  const [phase, setPhase] = useState<"jumpscare" | "fade">("jumpscare");
 
   useEffect(() => {
-    if (!endingActive) return;
-    // Play scream immediately
+    if (!endingActive) {
+      setPhase("jumpscare");
+      return;
+    }
+    setPhase("jumpscare");
     const scream = new Howl({
-      src: ["/audio/sfx/scream.mp3"],
-      volume: 0.95,
+      src: [jumpscareScream],
+      volume: 1.0,
       html5: false,
+      rate: 1.0,
     });
     scream.play();
+    // After 2.4s the jumpscare image dissolves into the black wake screen.
+    const t = window.setTimeout(() => setPhase("fade"), 2400);
     return () => {
+      window.clearTimeout(t);
       try {
         scream.stop();
         scream.unload();
@@ -44,16 +51,24 @@ export function EndingSequence() {
   };
 
   return (
-    <div className="ending-overlay">
-      <div className="ending-flash" />
-      <div className="ending-content">
-        <div className="ending-title">APARTMENT 4B</div>
-        <div className="ending-subtitle">2:47 AM</div>
-        <button className="ending-wake" onClick={wakeAgain}>
-          Wake again
-        </button>
-        <p className="ending-hint">It always begins at 2:47.</p>
-      </div>
+    <div className={`ending-overlay ending-${phase}`}>
+      {phase === "jumpscare" ? (
+        <img
+          className="jumpscare-image"
+          src="/Jumpscare.png"
+          alt=""
+          draggable={false}
+        />
+      ) : (
+        <div className="ending-content">
+          <div className="ending-title">APARTMENT 4B</div>
+          <div className="ending-subtitle">2:47 AM</div>
+          <button className="ending-wake" onClick={wakeAgain}>
+            Wake again
+          </button>
+          <p className="ending-hint">It always begins at 2:47.</p>
+        </div>
+      )}
     </div>
   );
 }

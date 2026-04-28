@@ -16,6 +16,7 @@ interface PuzzleState {
   bodyVisible: boolean;
   collectTape: (id: TapeId) => void;
   solvePuzzle: (id: PuzzleId) => void;
+  collectKey: () => void;
   setBodyVisible: (v: boolean) => void;
   resetAll: () => void;
 }
@@ -36,17 +37,11 @@ export const usePuzzleStore = create<PuzzleState>()(subscribeWithSelector((set) 
     set((s) => {
       const next = new Set(s.solvedPuzzles);
       next.add(id);
-      // Front door key requires ALL FOUR puzzles solved.
-      const earnedKey =
-        next.has("medicine-cabinet") &&
-        next.has("closet") &&
-        next.has("chest") &&
-        next.has("color-matcher");
-      return {
-        solvedPuzzles: next,
-        hasFrontDoorKey: earnedKey || s.hasFrontDoorKey,
-      };
+      return { solvedPuzzles: next };
     }),
+  // Key is now an item the player must physically pick up at Margaret's body
+  // after tape-5 is collected. Solving every puzzle is no longer enough.
+  collectKey: () => set({ hasFrontDoorKey: true }),
   setBodyVisible: (bodyVisible) => set({ bodyVisible }),
   resetAll: () =>
     set({
