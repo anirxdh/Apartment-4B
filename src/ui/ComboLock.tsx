@@ -35,7 +35,7 @@ export function ComboLock() {
   const openPuzzle = useGameStore((s) => s.openPuzzle);
   const closeModal = useGameStore((s) => s.openPuzzleModal);
   const solvePuzzle = usePuzzleStore((s) => s.solvePuzzle);
-  const setSubtitle = useAudioStore((s) => s.setSubtitle);
+  const setSubtitleFor = useAudioStore((s) => s.setSubtitleFor);
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,8 +70,7 @@ export function ComboLock() {
   const submit = () => {
     if (value.trim().toLowerCase() === cfg.code.toLowerCase()) {
       solvePuzzle(openPuzzle as PuzzleId);
-      setSubtitle(cfg.solvedMsg);
-      window.setTimeout(() => setSubtitle(null), 4500);
+      setSubtitleFor(cfg.solvedMsg, 4500);
       closeModal(null);
     } else {
       setError(true);

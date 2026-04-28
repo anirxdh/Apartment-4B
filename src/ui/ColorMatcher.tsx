@@ -18,7 +18,7 @@ export function ColorMatcher() {
   const openPuzzle = useGameStore((s) => s.openPuzzle);
   const closeModal = useGameStore((s) => s.openPuzzleModal);
   const solvePuzzle = usePuzzleStore((s) => s.solvePuzzle);
-  const setSubtitle = useAudioStore((s) => s.setSubtitle);
+  const setSubtitleFor = useAudioStore((s) => s.setSubtitleFor);
   const [picks, setPicks] = useState<number[]>([0, 0, 0, 0, 0]);
   // CRITICAL: all hooks must be declared BEFORE any conditional early return
   // (Rules of Hooks). Previously `useState(error)` was below the
@@ -56,8 +56,7 @@ export function ColorMatcher() {
       return;
     }
     solvePuzzle("color-matcher");
-    setSubtitle("The panel clicks. Something inside the wall releases.");
-    window.setTimeout(() => setSubtitle(null), 4500);
+    setSubtitleFor("The panel clicks. Something inside the wall releases.", 4500);
     closeModal(null);
   };
 
