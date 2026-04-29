@@ -48,7 +48,7 @@ export interface SceneConfig {
 export const PLAYER_RADIUS = 0.32;
 
 /* ============================================================ */
-/* Apartment 3B (the player's apartment — wake scene)           */
+/* Apartment 4A (the player's apartment — wake scene)           */
 /* ============================================================ */
 
 const APT_3B_BOUNDS: AABB = {

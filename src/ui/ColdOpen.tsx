@@ -27,7 +27,7 @@ interface Panel {
 }
 
 const PANELS: Panel[] = [
-  { img: img1, audio: a1, caption: "Joe had been living alone in apartment 3B for almost six months. As far as he knew, the rest of the building was empty." },
+  { img: img1, audio: a1, caption: "Joe had been living alone in apartment 4A for almost six months. As far as he knew, the rest of the building was empty." },
   { img: img2, audio: a2, caption: "It started raining sometime around midnight. Joe didn't notice it begin." },
   { img: img3, audio: a3, caption: "He had been drinking at home all night." },
   { img: img4, audio: a4, caption: "By one in the morning, he had lost the thread of the night entirely." },

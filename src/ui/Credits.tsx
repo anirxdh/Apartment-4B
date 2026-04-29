@@ -36,11 +36,13 @@ const SECTIONS: Array<{ heading?: string; lines: string[] }> = [
     lines: ["Vectorportal.com (CC)"],
   },
   {
-    heading: "Built by",
-    lines: ["anirxdh", "for ElevenHacks 2026"],
+    heading: "Built for",
+    lines: ["ElevenHacks"],
   },
   { lines: [""] },
-  { lines: ["thank you for playing."] },
+  { lines: ["Thank you for playing."] },
+  { lines: ["ZED is the best, hehe."] },
+  { lines: ["huge shout-out to them."] },
 ];
 
 /**
@@ -55,7 +57,7 @@ export function Credits({ onComplete }: { onComplete: () => void }) {
   }, [onComplete]);
 
   return (
-    <div className="credits-overlay" onClick={onComplete}>
+    <div className="credits-overlay">
       <div
         className="credits-roll"
         style={{ animationDuration: `${CREDITS_MS}ms` }}
@@ -71,7 +73,9 @@ export function Credits({ onComplete }: { onComplete: () => void }) {
           </div>
         ))}
       </div>
-      <div className="credits-skip-hint">click anywhere to skip</div>
+      <button className="cold-open-skip" onClick={onComplete}>
+        Skip ▸
+      </button>
     </div>
   );
 }

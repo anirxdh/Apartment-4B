@@ -93,7 +93,12 @@ export function Apt4B() {
       <TapeItem id="tape-3" position={[4.4, 0.18, -2.0]} />
       {/* Tapes 4–6 — scattered, no puzzle gating */}
       <TapeItem id="tape-4" position={[0, 1.0, -1]} />
-      <TapeItem id="tape-5" position={[3.5, 1.78, -4.3]} />
+      {/* Tape 5 — sits on the fridge's upper interior shelf, hidden until the
+          color-matcher solves and the door swings open. Fridge is at
+          [3.5, 0.85, -4.3] with shelves at world-y ≈ 0.90 (upper) and 0.30
+          (lower). Placed slightly forward (z=-4.15) so it's reachable
+          when the door is open. */}
+      <TapeItem id="tape-5" position={[3.5, 0.95, -4.15]} />
       <TapeItem id="tape-6" position={[-0.2, 0.15, -1.0]} rotation={[0, 0.7, 0]} />
 
       {/* Margaret's body */}
@@ -921,7 +926,7 @@ function makePolaroidTexture(): CanvasTexture {
   ctx.fillStyle = "#1a0f08";
   ctx.font = "italic 14px serif";
   ctx.textAlign = "center";
-  ctx.fillText("apt 3B — '" + (60 + Math.floor(Math.random() * 40)), 64, 148);
+  ctx.fillText("apt 4A — '" + (60 + Math.floor(Math.random() * 40)), 64, 148);
   return new CanvasTexture(c);
 }
 

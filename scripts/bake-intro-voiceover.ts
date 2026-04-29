@@ -36,7 +36,7 @@ interface Panel {
 const PANELS: Panel[] = [
   {
     n: 1,
-    text: "Joe had been living alone in apartment 3B for almost six months. As far as he knew, the rest of the building was empty.",
+    text: "Joe had been living alone in apartment 4A for almost six months. As far as he knew, the rest of the building was empty.",
   },
   {
     n: 2,

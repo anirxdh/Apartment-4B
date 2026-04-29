@@ -1166,14 +1166,6 @@ canvas {
   font-weight: 600;
 }
 
-.credits-skip-hint {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(216, 210, 194, 0.35);
-  pointer-events: none;
-}
+/* Credits use the same .cold-open-skip button as the other videos for
+   a consistent bottom-right Skip across the cold-open, entry video,
+   ending video, and credits roll. */

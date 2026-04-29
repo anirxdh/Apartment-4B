@@ -108,7 +108,7 @@ export function StartScreen() {
           } as React.CSSProperties
         }
       >
-        <span className="cta-label">Hold to Enter</span>
+        <span className="cta-label">Hold the button to enter</span>
         <span className="cta-progress" />
       </button>
       <p className="hint">

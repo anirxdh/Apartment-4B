@@ -33,6 +33,9 @@ interface GameState {
   activeInteraction: ActiveInteraction | null;
   openPuzzle: string | null;
   endingActive: boolean;
+  /** "story" = key-in-door victory cinematic (outro → jumpscare → credits → landing).
+   *  "death" = lighter ran out (jumpscare → landing). */
+  endingMode: "story" | "death";
   coldOpenComplete: boolean;
   showEntryVideo: boolean;
   entryVideoComplete: boolean;
@@ -51,6 +54,7 @@ interface GameState {
   setActiveInteraction: (i: ActiveInteraction | null) => void;
   openPuzzleModal: (puzzleId: string | null) => void;
   triggerEnding: () => void;
+  triggerDeath: () => void;
   completeColdOpen: () => void;
   startEntryVideo: () => void;
   completeEntryVideo: () => void;
@@ -72,6 +76,7 @@ export const useGameStore = create<GameState>()(
     activeInteraction: null,
     openPuzzle: null,
     endingActive: false,
+    endingMode: "story",
     coldOpenComplete: false,
     showEntryVideo: false,
     entryVideoComplete: false,
@@ -135,6 +140,16 @@ export const useGameStore = create<GameState>()(
       // even if the player triggered it from inside a puzzle modal or while paused.
       set({
         endingActive: true,
+        endingMode: "story",
+        activeInteraction: null,
+        openPuzzle: null,
+        paused: false,
+      }),
+    triggerDeath: () =>
+      // Lighter ran out — short cinematic (jumpscare only), straight to landing.
+      set({
+        endingActive: true,
+        endingMode: "death",
         activeInteraction: null,
         openPuzzle: null,
         paused: false,

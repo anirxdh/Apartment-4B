@@ -3,7 +3,7 @@ import { useMemo, useRef } from "react";
 import { CanvasTexture, PointLight, RepeatWrapping } from "three";
 
 /**
- * Upper landing — narrow corridor between Apt 3B (south, behind player on
+ * Upper landing — narrow corridor between Apt 4A (south, behind player on
  * spawn) and Apt 4B (north, where the prompt is). A single bare bulb hangs
  * from the ceiling and flickers. Carpet runner down the middle.
  *
@@ -93,7 +93,7 @@ export function Stairs() {
       <Door4B position={[0, 1.05, -4.93]} />
 
       {/* Player's apartment door at the south end (closed, no trigger back) */}
-      <Door3B position={[0, 1.05, 4.93]} />
+      <Door4A position={[0, 1.05, 4.93]} />
 
       {/* Apartment number plates — large and centered above each door */}
       {/* 4B (north end, the goal) */}
@@ -115,17 +115,17 @@ export function Stairs() {
         castShadow={false}
       />
 
-      {/* 3B (south end, the player's own apartment) */}
+      {/* 4A (south end, the player's own apartment) */}
       <mesh position={[0, 2.25, 4.92]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[0.42, 0.42]} />
         <meshStandardMaterial
-          map={makeApartmentNumberTexture("3B")}
+          map={makeApartmentNumberTexture("4A")}
           transparent
           emissive="#a0763a"
           emissiveIntensity={0.4}
         />
       </mesh>
-      {/* Sconce lighting the 3B sign */}
+      {/* Sconce lighting the 4A sign */}
       <pointLight
         position={[0, 2.45, 4.4]}
         intensity={0.5}
@@ -133,7 +133,7 @@ export function Stairs() {
         color="#ffd9a0"
         castShadow={false}
       />
-      {/* "LOCKED" sticker below the 3B sign — door doesn't open from this side */}
+      {/* "LOCKED" sticker below the 4A sign — door doesn't open from this side */}
       <mesh position={[0, 1.55, 4.91]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[0.32, 0.12]} />
         <meshStandardMaterial map={makeLockedSignTexture()} transparent />
@@ -196,7 +196,7 @@ function Door4B({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Door3B({ position }: { position: [number, number, number] }) {
+function Door4A({ position }: { position: [number, number, number] }) {
   // Same look, opposite orientation
   return (
     <group position={position} rotation={[0, Math.PI, 0]}>

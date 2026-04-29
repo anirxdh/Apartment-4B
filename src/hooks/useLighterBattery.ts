@@ -7,21 +7,25 @@ const TICK_MS = 200;
 /**
  * Drains the lighter's "fuel" continuously while the player is in active
  * gameplay. Pauses during cold-open, entry video, ending, pause menu,
- * and puzzle modals. Triggers the ending sequence (death) when battery
- * hits zero.
+ * puzzle modals, and whenever the lighter is OFF (player toggled with F).
+ *
+ * When the battery hits zero, fires the death pathway — short jumpscare
+ * cinematic, then back to the landing page.
  */
 export function useLighterBattery(active: boolean) {
   useEffect(() => {
     if (!active) return;
     const id = window.setInterval(() => {
       const s = useGameStore.getState();
-      // Skip ticks during any cinematic / paused / modal state
+      // Skip ticks during any cinematic / paused / modal state OR when
+      // the lighter is switched off — fuel only burns while it's lit.
       if (
         !s.coldOpenComplete ||
         s.showEntryVideo ||
         s.endingActive ||
         s.paused ||
-        s.openPuzzle
+        s.openPuzzle ||
+        !s.lighterOn
       ) {
         return;
       }
@@ -29,9 +33,8 @@ export function useLighterBattery(active: boolean) {
       const next = s.lighterBattery - decrement;
       if (next <= 0) {
         s.setLighterBattery(0);
-        // Death — trigger the ending sequence
         if (!s.endingActive) {
-          s.triggerEnding();
+          s.triggerDeath();
         }
       } else {
         s.setLighterBattery(next);

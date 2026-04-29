@@ -34,7 +34,7 @@ export function useGameAudio(active: boolean) {
     useAudioStore
       .getState()
       .setSubtitle(
-        "Mrs. Hollis upstairs in 4B has been crying for nights. Tonight the screams stopped. Go check on her.",
+        "A scream came from the apartment upstairs. Then silence. Go check it out.",
       );
     const promptClearTimer = window.setTimeout(
       () => useAudioStore.getState().setSubtitle(null),

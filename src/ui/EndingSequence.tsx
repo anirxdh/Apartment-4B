@@ -6,31 +6,34 @@ import { Credits } from "./Credits";
 import jumpscareScream from "../audio/VOXScrm-women_screaming_go_a-Elevenlabs.mp3";
 
 /**
- * Ending sequence — fires the moment the player turns the key in the
- * front door.
+ * Ending sequence — fires when one of two things happens:
  *
- *   1. Outro video — 6-panel narrator + ghost montage (~28s).
- *   2. Jumpscare — full-screen image + scream stinger (~2.4s).
- *   3. Credits — auto-rolling end credits (~22s, click to skip).
- *   4. Landing — return to the start screen (player can replay).
+ *   - endingMode === "story" — player turned the key in the front door:
+ *       outro video → jumpscare → credits → landing
+ *
+ *   - endingMode === "death" — lighter battery hit zero in the dark:
+ *       jumpscare → landing (no outro, no credits)
  */
 export function EndingSequence() {
   const endingActive = useGameStore((s) => s.endingActive);
+  const endingMode = useGameStore((s) => s.endingMode);
   const goToLanding = useGameStore((s) => s.goToLanding);
   const [phase, setPhase] = useState<"outro" | "jumpscare" | "credits">(
     "outro",
   );
-  // Reset to outro every time the ending becomes active.
+
+  // Reset phase whenever the ending re-activates. Death runs skip
+  // straight to the jumpscare beat.
   useEffect(() => {
     if (!endingActive) {
       setPhase("outro");
       return;
     }
-    setPhase("outro");
-  }, [endingActive]);
+    setPhase(endingMode === "death" ? "jumpscare" : "outro");
+  }, [endingActive, endingMode]);
 
-  // When we enter the jumpscare phase, fire the scream and auto-advance
-  // to credits after a short hold.
+  // When we enter the jumpscare phase, fire the scream and auto-advance.
+  // Story mode → credits. Death mode → landing.
   useEffect(() => {
     if (!endingActive || phase !== "jumpscare") return;
     const scream = new Howl({
@@ -40,7 +43,13 @@ export function EndingSequence() {
       rate: 1.0,
     });
     scream.play();
-    const t = window.setTimeout(() => setPhase("credits"), 2400);
+    const t = window.setTimeout(() => {
+      if (endingMode === "death") {
+        goToLanding();
+      } else {
+        setPhase("credits");
+      }
+    }, 2400);
     return () => {
       window.clearTimeout(t);
       try {
@@ -50,7 +59,7 @@ export function EndingSequence() {
         /* noop */
       }
     };
-  }, [phase, endingActive]);
+  }, [phase, endingActive, endingMode, goToLanding]);
 
   if (!endingActive) return null;
 

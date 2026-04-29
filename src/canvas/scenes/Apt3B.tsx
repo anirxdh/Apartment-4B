@@ -3,7 +3,9 @@ import { useFrame } from "@react-three/fiber";
 import { Mesh, RepeatWrapping, CanvasTexture, MeshStandardMaterial } from "three";
 
 /**
- * Apartment 3B — the player's own apartment.
+ * Apartment 4A — the player's own apartment.
+ * (Internal scene id is still `apt3b` to avoid a wide refactor; user-facing
+ *  text and the door sign now read "4A".)
  *
  * Cold-open wake scene + final loop scene. Built from primitives only —
  * no external assets — and arranged to read as a lived-in studio at 2:47 AM.
