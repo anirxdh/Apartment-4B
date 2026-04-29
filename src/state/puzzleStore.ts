@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
+import { readPuzzleSave, writePuzzleSave } from "./persist";
 
 export type TapeId = "tape-1" | "tape-2" | "tape-3" | "tape-4" | "tape-5" | "tape-6";
 export type PuzzleId =
@@ -21,11 +22,18 @@ interface PuzzleState {
   resetAll: () => void;
 }
 
+// Rehydrate from localStorage if a save exists. Corrupted/missing data
+// silently falls back to a fresh game state.
+const saved = readPuzzleSave();
+const initial = {
+  collectedTapes: new Set<TapeId>((saved?.collectedTapes ?? []) as TapeId[]),
+  solvedPuzzles: new Set<PuzzleId>((saved?.solvedPuzzles ?? []) as PuzzleId[]),
+  hasFrontDoorKey: saved?.hasFrontDoorKey ?? false,
+  bodyVisible: saved?.bodyVisible ?? true,
+};
+
 export const usePuzzleStore = create<PuzzleState>()(subscribeWithSelector((set) => ({
-  collectedTapes: new Set(),
-  solvedPuzzles: new Set(),
-  hasFrontDoorKey: false,
-  bodyVisible: true,
+  ...initial,
   collectTape: (id) =>
     set((s) => {
       const next = new Set(s.collectedTapes);
@@ -51,3 +59,24 @@ export const usePuzzleStore = create<PuzzleState>()(subscribeWithSelector((set) 
       bodyVisible: true,
     }),
 })));
+
+// Persist on every relevant change. The selector returns plain arrays so
+// the equality check is cheap.
+usePuzzleStore.subscribe(
+  (s) => ({
+    collectedTapes: [...s.collectedTapes].sort(),
+    solvedPuzzles: [...s.solvedPuzzles].sort(),
+    hasFrontDoorKey: s.hasFrontDoorKey,
+    bodyVisible: s.bodyVisible,
+  }),
+  (snap) => writePuzzleSave(snap),
+  {
+    equalityFn: (a, b) =>
+      a.hasFrontDoorKey === b.hasFrontDoorKey &&
+      a.bodyVisible === b.bodyVisible &&
+      a.collectedTapes.length === b.collectedTapes.length &&
+      a.solvedPuzzles.length === b.solvedPuzzles.length &&
+      a.collectedTapes.every((t, i) => t === b.collectedTapes[i]) &&
+      a.solvedPuzzles.every((p, i) => p === b.solvedPuzzles[i]),
+  },
+);

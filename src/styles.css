@@ -843,6 +843,136 @@ canvas {
 }
 
 /* ============================================================
+   Pickup flash + toast
+   ============================================================ */
+.pickup-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 217, 160, 0.45),
+    rgba(255, 217, 160, 0) 60%
+  );
+  animation: pickupFlashAnim 0.6s ease-out forwards;
+}
+@keyframes pickupFlashAnim {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.toast {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 8, 8, 0.85);
+  border: 1px solid #7c5a3f;
+  color: #f0e4cc;
+  padding: 0.6rem 1.4rem;
+  letter-spacing: 0.2em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  font-family: inherit;
+  z-index: 65;
+  animation: toastAnim 2.2s ease-out forwards;
+}
+@keyframes toastAnim {
+  0% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* ============================================================
+   Mute toggle (top-right)
+   ============================================================ */
+.mute-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid #2a2a2a;
+  background: rgba(8, 8, 8, 0.7);
+  color: #d8d2c2;
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  font-family: inherit;
+}
+.mute-toggle:hover {
+  background: rgba(40, 30, 20, 0.85);
+  border-color: #7c5a3f;
+}
+.mute-toggle.muted {
+  border-color: #c87060;
+  color: #e89080;
+}
+
+/* ============================================================
+   Error boundary
+   ============================================================ */
+.error-boundary {
+  position: fixed;
+  inset: 0;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: #d8d2c2;
+  z-index: 9999;
+}
+.error-card {
+  max-width: 560px;
+  padding: 2.5rem;
+  border: 1px solid #2a2a2a;
+  background: #050505;
+  text-align: left;
+}
+.error-card h1 {
+  font-size: 1.6rem;
+  letter-spacing: 0.3em;
+  margin: 0 0 1rem;
+  font-weight: 400;
+}
+.error-msg {
+  color: #a09684;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+.error-stack {
+  background: #1a0a0a;
+  color: #c87060;
+  padding: 1rem;
+  font-size: 0.75rem;
+  overflow: auto;
+  max-height: 12rem;
+  margin-bottom: 1.5rem;
+  white-space: pre-wrap;
+}
+.error-reload {
+  background: transparent;
+  border: 1px solid #7c5a3f;
+  color: #d8d2c2;
+  padding: 0.7rem 1.8rem;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  font-family: inherit;
+}
+.error-reload:hover {
+  background: rgba(122, 90, 63, 0.15);
+}
+
+/* ============================================================
    Ending sequence
    ============================================================ */
 .ending-overlay {
@@ -974,4 +1104,76 @@ canvas {
   letter-spacing: 0.15em;
   color: #555;
   font-style: italic;
+}
+
+/* ---------- End credits roll ---------- */
+.credits-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 60;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--color-bone);
+}
+
+.credits-roll {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  padding: 0 1.5rem;
+  animation-name: creditsRoll;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
+  /* Start fully below the viewport, end fully above. */
+}
+
+@keyframes creditsRoll {
+  from { transform: translateY(100vh); }
+  to   { transform: translateY(-110%); }
+}
+
+.credits-section {
+  margin: 1.6rem 0;
+  opacity: 0.92;
+}
+
+.credits-heading {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(216, 210, 194, 0.55);
+  margin-bottom: 0.4rem;
+}
+
+.credits-line {
+  font-size: 1.1rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--color-bone);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.credits-section:first-child .credits-line {
+  font-size: 1.65rem;
+  letter-spacing: 0.32em;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.credits-skip-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(216, 210, 194, 0.35);
+  pointer-events: none;
 }

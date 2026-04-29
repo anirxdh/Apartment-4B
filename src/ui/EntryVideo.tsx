@@ -29,24 +29,24 @@ const PANELS: Panel[] = [
   {
     img: e1,
     audio: audio1,
-    caption: "Joe slowly opened the door to apartment 4B. Suddenly, the door slammed shut behind him.",
+    caption: "Joe stepped through the door of apartment 4B. Behind him, the lock clicked into place. He didn't hear it.",
     endSfx: doorSlam,
   },
   {
     img: e2,
     audio: audio2,
-    caption: "Hey? Is anyone here? Can you hear me?",
+    caption: "Joe called out into the dark apartment, hoping someone would answer. Nobody did.",
   },
   {
     img: e3,
     audio: audio3,
-    caption: "What… what on earth!",
+    caption: "Then he saw her. A woman lay still on the kitchen floor. Blood had pooled across the tile around her. Joe could not look away.",
     heartbeat: true,
   },
   {
     img: e4,
     audio: audio4,
-    caption: "Ugh! The door is locked! I need to find the key and get out of here.",
+    caption: "He turned back to the door. It would not open. The lock had set behind him. He had to find another way out of this place.",
     heartbeat: true,
   },
 ];

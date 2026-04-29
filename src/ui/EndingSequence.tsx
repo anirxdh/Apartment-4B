@@ -1,28 +1,38 @@
 import { useEffect, useState } from "react";
 import { Howl } from "howler";
 import { useGameStore } from "../state/gameStore";
+import { EndingVideo } from "./EndingVideo";
+import { Credits } from "./Credits";
 import jumpscareScream from "../audio/VOXScrm-women_screaming_go_a-Elevenlabs.mp3";
 
 /**
- * Ending sequence — fires the moment the player turns the key in the front door.
+ * Ending sequence — fires the moment the player turns the key in the
+ * front door.
  *
- *   1. Hard cut: full-screen Jumpscare.png ramps to view with violent shake.
- *   2. Loud scream stinger fires immediately.
- *   3. After ~2.4s, fade to black + show "Wake again" button.
- *   4. On click → time-loop reset (existing flow).
+ *   1. Outro video — 6-panel narrator + ghost montage (~28s).
+ *   2. Jumpscare — full-screen image + scream stinger (~2.4s).
+ *   3. Credits — auto-rolling end credits (~22s, click to skip).
+ *   4. Landing — return to the start screen (player can replay).
  */
 export function EndingSequence() {
   const endingActive = useGameStore((s) => s.endingActive);
-  const incrementLoop = useGameStore((s) => s.incrementLoop);
-  const resetForLoop = useGameStore((s) => s.resetForLoop);
-  const [phase, setPhase] = useState<"jumpscare" | "fade">("jumpscare");
-
+  const goToLanding = useGameStore((s) => s.goToLanding);
+  const [phase, setPhase] = useState<"outro" | "jumpscare" | "credits">(
+    "outro",
+  );
+  // Reset to outro every time the ending becomes active.
   useEffect(() => {
     if (!endingActive) {
-      setPhase("jumpscare");
+      setPhase("outro");
       return;
     }
-    setPhase("jumpscare");
+    setPhase("outro");
+  }, [endingActive]);
+
+  // When we enter the jumpscare phase, fire the scream and auto-advance
+  // to credits after a short hold.
+  useEffect(() => {
+    if (!endingActive || phase !== "jumpscare") return;
     const scream = new Howl({
       src: [jumpscareScream],
       volume: 1.0,
@@ -30,8 +40,7 @@ export function EndingSequence() {
       rate: 1.0,
     });
     scream.play();
-    // After 2.4s the jumpscare image dissolves into the black wake screen.
-    const t = window.setTimeout(() => setPhase("fade"), 2400);
+    const t = window.setTimeout(() => setPhase("credits"), 2400);
     return () => {
       window.clearTimeout(t);
       try {
@@ -41,34 +50,34 @@ export function EndingSequence() {
         /* noop */
       }
     };
-  }, [endingActive]);
+  }, [phase, endingActive]);
 
   if (!endingActive) return null;
 
-  const wakeAgain = () => {
-    incrementLoop();
-    resetForLoop();
-  };
+  if (phase === "outro") {
+    return (
+      <div className="ending-overlay ending-outro">
+        <EndingVideo onComplete={() => setPhase("jumpscare")} />
+      </div>
+    );
+  }
 
-  return (
-    <div className={`ending-overlay ending-${phase}`}>
-      {phase === "jumpscare" ? (
+  if (phase === "jumpscare") {
+    return (
+      <div className="ending-overlay ending-jumpscare">
         <img
           className="jumpscare-image"
           src="/Jumpscare.png"
           alt=""
           draggable={false}
         />
-      ) : (
-        <div className="ending-content">
-          <div className="ending-title">APARTMENT 4B</div>
-          <div className="ending-subtitle">2:47 AM</div>
-          <button className="ending-wake" onClick={wakeAgain}>
-            Wake again
-          </button>
-          <p className="ending-hint">It always begins at 2:47.</p>
-        </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="ending-overlay ending-credits">
+      <Credits onComplete={goToLanding} />
     </div>
   );
 }

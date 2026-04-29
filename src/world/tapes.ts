@@ -24,7 +24,7 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-1",
     audioUrl: "/audio/tapes/tape-1.mp3",
     transcript:
-      "Hi… whoever's listening to this. I'm Margaret. Please listen carefully. The medicine cabinet on the wall… I keep things hidden inside. The code is something I'd never forget. Eleven labs. One, one, l-a-b-s. Try the medicine cabinet.",
+      "Hi… whoever's listening to this. My name is Mrs. Hollis. I think someone has been following me. I'm scared. I've hidden tapes around this apartment. Please find them. The first thing — try the medicine cabinet on the wall. The code is six characters. Eleven labs. One. One. L. A. B. S.",
   },
   "tape-2": {
     id: "tape-2",
@@ -46,7 +46,7 @@ export const TAPES: Record<TapeId, TapeData> = {
     id: "tape-4",
     audioUrl: "/audio/tapes/tape-4.mp3",
     transcript:
-      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them on the spice rack — the one above the counter. Five jars in a row, in his order. Match them on the panel by the door.",
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved watching the colors. He always loved that. He left them everywhere for me. Find them.",
     requiredPuzzle: "chest",
     requiredTape: "tape-3",
   },
@@ -57,10 +57,6 @@ export const TAPES: Record<TapeId, TapeData> = {
       "I was Mrs. Hollis. Before that I was Margaret. Before that I was Eleanor. I keep losing track. You shouldn't have come up here, Joe.",
     requiredPuzzle: "color-matcher",
     requiredTape: "tape-4",
-    followUp: {
-      audioUrl: "/audio/tapes/joe-reaction.mp3",
-      transcript: "Wait... what? Where... where is her body?",
-    },
   },
   "tape-6": {
     id: "tape-6",

@@ -180,8 +180,9 @@ export const SCENE_CONFIG: Record<SceneId, SceneConfig> = {
       { kind: "tape", position: [4.4, 0.4, -2.0],   radius: 1.4, prompt: "[E] Take tape from closet", payload: "tape-3" },
       // Tape 4 — inside the wooden chest in the bedroom (after chest unlock)
       { kind: "tape", position: [7.5, 0.32, -2.4], radius: 1.0, prompt: "[E] Take tape from chest", payload: "tape-4" },
-      // Tape 5 — top of the refrigerator (after color-matcher solve)
-      { kind: "tape", position: [3.5, 1.78, -4.3],  radius: 1.1, prompt: "[E] Pick up tape", payload: "tape-5" },
+      // Tape 5 — inside the fridge on the lower shelf (revealed when the
+      // color-matcher solves and the fridge door swings open).
+      { kind: "tape", position: [3.5, 0.5, -3.9],   radius: 1.2, prompt: "[E] Take tape from fridge", payload: "tape-5" },
       // Puzzle: medicine cabinet on west wall — only after tape-1 collected
       { kind: "puzzle", position: [-4.3, 1.4, 1.0], radius: 1.2, prompt: "[E] Open medicine cabinet", payload: "medicine-cabinet", requiredTape: "tape-1" },
       // Puzzle: closet on east wall — only after tape-2 collected

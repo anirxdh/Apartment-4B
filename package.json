@@ -12,7 +12,8 @@
     "list-voices": "tsx scripts/list-voices.ts",
     "audition-voices": "tsx scripts/audition-voices.ts",
     "bake-intro": "tsx scripts/bake-intro-voiceover.ts",
-    "bake-entry": "tsx scripts/bake-entry-voiceover.ts"
+    "bake-entry": "tsx scripts/bake-entry-voiceover.ts",
+    "bake-outro": "tsx scripts/bake-outro-voiceover.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

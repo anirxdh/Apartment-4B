@@ -3,12 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Apartment 4B</title>
-    <meta name="description" content="A first-person lo-fi horror mystery. Headphones recommended." />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23a0763a'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark" />
+    <title>Apartment 4B — A Lo-Fi Horror Mystery</title>
+    <meta
+      name="description"
+      content="2 AM. A scream from upstairs. Joe goes up to check on Mrs. Hollis. He won't be coming back. A first-person lo-fi horror puzzle game built for ElevenHacks. Headphones strongly recommended."
+    />
+    <meta name="author" content="anirxdh" />
+    <meta name="keywords" content="horror game, ElevenLabs, Zed, ElevenHacks, hackathon, time loop, react three fiber, indie horror" />
+    <link rel="icon" type="image/png" href="/Jumpscare.png" />
+    <link rel="apple-touch-icon" href="/Jumpscare.png" />
+
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Apartment 4B" />
+    <meta property="og:description" content="2 AM. A scream from upstairs. You go up to check. You won't be coming back." />
+    <meta property="og:image" content="/Jumpscare.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Apartment 4B" />
+    <meta name="twitter:description" content="A first-person lo-fi horror mystery. Headphones recommended." />
+    <meta name="twitter:image" content="/Jumpscare.png" />
+
+    <!-- Hint the browser to start fetching the heaviest first-frame asset -->
+    <link rel="preload" as="image" href="/lighter-cursor.png" />
+
+    <!-- Avoid pinch-zoom that breaks pointer-lock on some setups -->
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="font-family: monospace; color: #d8d2c2; padding: 2rem;">
+        Apartment 4B requires JavaScript and WebGL.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -41,21 +41,22 @@ const ITEMS: Item[] = [
   {
     filename: "1.mp3",
     voiceId: NARRATOR_ID,
-    text: "Joe slowly opened the door to apartment 4B. Suddenly, the door slammed shut behind him.",
+    text: "Joe stepped through the door of apartment 4B. Behind him, the lock clicked into place. He didn't hear it.",
   },
   {
     filename: "1-door-slam.mp3",
     copyFrom: DOOR_SLAM_SRC,
   },
   {
+    // Narrator (no Joe voice anywhere in the entry video — third-person only)
     filename: "2.mp3",
-    voiceId: JOE_ID,
-    text: "Hey? Is anyone here? Can you hear me?",
+    voiceId: NARRATOR_ID,
+    text: "Joe called out into the dark apartment, hoping someone would answer. Nobody did.",
   },
   {
     filename: "3.mp3",
-    voiceId: JOE_ID,
-    text: "What... what on earth!",
+    voiceId: NARRATOR_ID,
+    text: "Then he saw her. A woman lay still on the kitchen floor. Blood had pooled across the tile around her. Joe could not look away.",
   },
   {
     filename: "3-heartbeat.mp3",
@@ -65,8 +66,8 @@ const ITEMS: Item[] = [
   },
   {
     filename: "4.mp3",
-    voiceId: JOE_ID,
-    text: "Ugh! The door is locked! I need to find the key and get out of here.",
+    voiceId: NARRATOR_ID,
+    text: "He turned back to the door. It would not open. The lock had set behind him. He had to find another way out of this place.",
   },
 ];
 

@@ -143,9 +143,10 @@ const JOE_VOICE_ID = "wcIrsZmi758yTtAxuW4l";
 const TAPES = [
   {
     id: "tape-1",
-    // Scared, very obvious clue
+    // Scared, very obvious clue. Self-introduces as Mrs. Hollis (matches the
+    // mailbox, the body, the in-game subtitle).
     text:
-      "Hi… whoever's listening to this. My name is Mrs. Hollis. I think someone has been following me. I'm scared. I've hidden tapes around this apartment. Please find them. The first thing — try the medicine cabinet on the wall. The code is eleven labs. One. One. L. A. B. S.",
+      "Hi… whoever's listening to this. My name is Mrs. Hollis. I think someone has been following me. I'm scared. I've hidden tapes around this apartment. Please find them. The first thing — try the medicine cabinet on the wall. The code is six characters. Eleven labs. One. One. L. A. B. S.",
     stability: 0.32,
     similarity: 0.78,
     style: 0.4,
@@ -172,9 +173,10 @@ const TAPES = [
   },
   {
     id: "tape-4",
-    // Husband loved colors, hint to spice rack on the kitchen wall
+    // Cryptic — no instructions about the spice rack or the panel. Player
+    // has to put it together themselves.
     text:
-      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved colors. He left them on the spice rack — the one above the counter. Five jars in a row, in his order. Match them on the panel by the door.",
+      "I keep seeing colors in my dreams. Five of them, in a pattern. My Leroy loved watching the colors. He always loved that. He left them everywhere for me. Find them.",
     stability: 0.28,
     similarity: 0.78,
     style: 0.45,

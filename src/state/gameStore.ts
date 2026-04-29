@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { usePuzzleStore } from "./puzzleStore";
+import { readGameSave, writeGameSave } from "./persist";
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -55,12 +56,13 @@ interface GameState {
   completeEntryVideo: () => void;
   setLighterBattery: (n: number) => void;
   resetForLoop: () => void;
+  goToLanding: () => void;
 }
 
 export const useGameStore = create<GameState>()(
   subscribeWithSelector((set) => ({
     phase: "intro",
-    loopCount: 0,
+    loopCount: readGameSave()?.loopCount ?? 0,
     paused: false,
     started: false,
     lighterOn: true,
@@ -150,5 +152,30 @@ export const useGameStore = create<GameState>()(
         activeInteraction: null,
         openPuzzle: null,
       }),
+    goToLanding: () => {
+      set({
+        started: false,
+        endingActive: false,
+        phase: "intro",
+        scene: "apt3b",
+        activeInteraction: null,
+        openPuzzle: null,
+        moving: false,
+        paused: false,
+        coldOpenComplete: false,
+        showEntryVideo: false,
+        entryVideoComplete: false,
+        lighterBattery: 1.0,
+      });
+      usePuzzleStore.getState().resetAll();
+    },
   })),
+);
+
+// Persist loopCount across tab reloads so the time-loop counter survives
+// accidental refreshes. Only loopCount is saved here — everything else
+// is per-session state and should reset on reload.
+useGameStore.subscribe(
+  (s) => s.loopCount,
+  (loopCount) => writeGameSave({ loopCount }),
 );

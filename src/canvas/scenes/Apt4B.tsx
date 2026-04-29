@@ -265,22 +265,139 @@ function WallCounter({
 }
 
 function Refrigerator({ position }: { position: [number, number, number] }) {
+  // Once the color-matcher is solved the fridge swings open on its own,
+  // exposing what Mrs. Hollis kept inside — and the next tape.
+  const open = usePuzzleStore((s) => s.solvedPuzzles.has("color-matcher"));
   return (
     <group position={position}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[1.0, 1.7, 0.8]} />
-        <meshStandardMaterial color="#d8d2c2" roughness={0.6} metalness={0.1} />
+      {/* Body — built as a hollow shell so the interior is visible when open */}
+      {/* Back wall */}
+      <mesh receiveShadow position={[0, 0, -0.4]}>
+        <boxGeometry args={[1.0, 1.7, 0.04]} />
+        <meshStandardMaterial color={open ? "#3a1a18" : "#d8d2c2"} roughness={0.6} />
       </mesh>
-      {/* Door handle */}
-      <mesh position={[-0.4, 0.3, 0.41]}>
-        <boxGeometry args={[0.04, 0.5, 0.04]} />
-        <meshStandardMaterial color="#5a3818" />
+      {/* Left side */}
+      <mesh receiveShadow position={[-0.48, 0, 0]}>
+        <boxGeometry args={[0.04, 1.7, 0.8]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
       </mesh>
-      {/* Freezer division line */}
-      <mesh position={[0, 0.4, 0.405]}>
-        <boxGeometry args={[1.01, 0.02, 0.005]} />
-        <meshStandardMaterial color="#5a5550" />
+      {/* Right side */}
+      <mesh receiveShadow position={[0.48, 0, 0]}>
+        <boxGeometry args={[0.04, 1.7, 0.8]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
       </mesh>
+      {/* Top */}
+      <mesh receiveShadow castShadow position={[0, 0.83, 0]}>
+        <boxGeometry args={[1.0, 0.04, 0.8]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
+      </mesh>
+      {/* Bottom */}
+      <mesh receiveShadow position={[0, -0.83, 0]}>
+        <boxGeometry args={[1.0, 0.04, 0.8]} />
+        <meshStandardMaterial color="#d8d2c2" roughness={0.6} />
+      </mesh>
+
+      {/* Two interior shelves (always rendered — hidden behind the door
+          when closed, exposed when open) */}
+      <mesh receiveShadow position={[0, 0.05, -0.05]}>
+        <boxGeometry args={[0.94, 0.025, 0.65]} />
+        <meshStandardMaterial color="#a8a499" roughness={0.6} />
+      </mesh>
+      <mesh receiveShadow position={[0, -0.55, -0.05]}>
+        <boxGeometry args={[0.94, 0.025, 0.65]} />
+        <meshStandardMaterial color="#a8a499" roughness={0.6} />
+      </mesh>
+
+      {/* Door — pivots open on the LEFT hinge when solved */}
+      <group position={[-0.5, 0, 0.4]} rotation={[0, open ? -Math.PI / 1.7 : 0, 0]}>
+        <mesh castShadow position={[0.5, 0, 0]}>
+          <boxGeometry args={[1.0, 1.7, 0.05]} />
+          <meshStandardMaterial color="#d8d2c2" roughness={0.6} metalness={0.1} />
+        </mesh>
+        {/* Right-side door handle */}
+        <mesh position={[0.9, 0.3, 0.025]}>
+          <boxGeometry args={[0.04, 0.5, 0.04]} />
+          <meshStandardMaterial color="#5a3818" />
+        </mesh>
+        {/* Freezer division line */}
+        <mesh position={[0.5, 0.4, 0.026]}>
+          <boxGeometry args={[1.01, 0.02, 0.005]} />
+          <meshStandardMaterial color="#5a5550" />
+        </mesh>
+      </group>
+
+      {/* SOLVED: weapons-and-tape reveal inside */}
+      {open && (
+        <>
+          {/* Blood spatter on the back wall (just an emissive dark-red plane) */}
+          <mesh position={[0, 0.1, -0.378]}>
+            <planeGeometry args={[0.9, 0.8]} />
+            <meshStandardMaterial
+              color="#5a0808"
+              emissive="#3a0808"
+              emissiveIntensity={0.2}
+              roughness={0.95}
+              transparent
+              opacity={0.85}
+            />
+          </mesh>
+          {/* Meat cleaver leaning on the upper shelf */}
+          <group position={[-0.22, 0.18, -0.06]} rotation={[0, 0.2, 0.3]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.12, 0.18, 0.02]} />
+              <meshStandardMaterial color="#a8a499" metalness={0.8} roughness={0.25} />
+            </mesh>
+            <mesh castShadow position={[0, -0.11, 0]}>
+              <boxGeometry args={[0.025, 0.08, 0.025]} />
+              <meshStandardMaterial color="#3a2418" />
+            </mesh>
+          </group>
+          {/* Two kitchen knives — one upright on the upper shelf, one on the lower */}
+          <group position={[0.18, 0.16, -0.05]} rotation={[0, 0, -0.3]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.02, 0.28, 0.005]} />
+              <meshStandardMaterial color="#c8c4b8" metalness={0.85} roughness={0.2} />
+            </mesh>
+            <mesh castShadow position={[0, -0.18, 0]}>
+              <boxGeometry args={[0.025, 0.08, 0.02]} />
+              <meshStandardMaterial color="#1a1a1a" />
+            </mesh>
+          </group>
+          <group position={[-0.05, -0.42, 0.0]} rotation={[0, 0.4, 0.2]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.02, 0.24, 0.005]} />
+              <meshStandardMaterial color="#c8c4b8" metalness={0.85} roughness={0.2} />
+            </mesh>
+            <mesh castShadow position={[0, -0.16, 0]}>
+              <boxGeometry args={[0.025, 0.07, 0.02]} />
+              <meshStandardMaterial color="#1a1a1a" />
+            </mesh>
+          </group>
+          {/* A glass jar with something dark inside */}
+          <mesh castShadow position={[0.3, -0.43, -0.1]}>
+            <cylinderGeometry args={[0.05, 0.05, 0.13, 16]} />
+            <meshStandardMaterial
+              color="#1a0408"
+              emissive="#3a0808"
+              emissiveIntensity={0.2}
+              roughness={0.3}
+              metalness={0.1}
+              transparent
+              opacity={0.85}
+            />
+          </mesh>
+          {/* THE CASSETTE TAPE — front-and-center on the lower shelf */}
+          <CassetteTape position={[0.05, -0.51, 0.18]} rotation={[0, 0.2, 0]} />
+          {/* Cold blue interior light spilling out */}
+          <pointLight
+            position={[0, 0.1, 0.2]}
+            intensity={0.9}
+            distance={1.6}
+            color="#9ab8d8"
+            castShadow={false}
+          />
+        </>
+      )}
     </group>
   );
 }

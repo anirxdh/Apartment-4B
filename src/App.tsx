@@ -16,8 +16,13 @@ import { ColdOpen } from "./ui/ColdOpen";
 import { EndingSequence } from "./ui/EndingSequence";
 import { Inventory } from "./ui/Inventory";
 import { GuidanceBanner } from "./ui/GuidanceBanner";
+import { MuteToggle } from "./ui/MuteToggle";
+import { PickupFlash } from "./ui/PickupFlash";
+import { Toast } from "./ui/Toast";
 import { useGameAudio } from "./hooks/useGameAudio";
 import { useSceneFx } from "./hooks/useSceneFx";
+import { useEffect } from "react";
+import { preloadGameAudio } from "./audio/preload";
 
 export function App() {
   const started = useGameStore((s) => s.started);
@@ -28,6 +33,10 @@ export function App() {
   useSceneFx(started);
   // Lighter fuel countdown — runs out in 10 minutes → death + restart
   useLighterBattery(started);
+  // Prime the HTTP cache for tapes + climax audio so pickups never stall.
+  useEffect(() => {
+    if (started) preloadGameAudio();
+  }, [started]);
 
   return (
     <>
@@ -48,6 +57,9 @@ export function App() {
           <Inventory />
           <GuidanceBanner />
           <LighterBattery />
+          <MuteToggle />
+          <PickupFlash />
+          <Toast />
           <PauseOverlay />
         </>
       )}

@@ -12,6 +12,8 @@ export function ControlsHint() {
       </span>
       <br />
       I · Tape Inventory
+      <br />
+      M · Mute
     </div>
   );
 }

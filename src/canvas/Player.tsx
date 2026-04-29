@@ -7,7 +7,8 @@ import { usePuzzleStore, type PuzzleId, type TapeId } from "../state/puzzleStore
 import { Lighter } from "./Lighter";
 import { resolveCollision, SCENE_CONFIG } from "../world/obstacles";
 import { TAPES } from "../world/tapes";
-import { playTape } from "../audio/playTape";
+import { playTape, playTapePickupFeedback } from "../audio/playTape";
+import { useFeedbackStore } from "../state/feedbackStore";
 
 const WALK_SPEED = 2.4;
 const SWAY_AMP_BASE = 0.018;
@@ -77,6 +78,7 @@ export function Player() {
       if (!tape) return;
       const puzzle = usePuzzleStore.getState();
       if (puzzle.collectedTapes.has(tape.id)) return;
+      playTapePickupFeedback();
       playTape(tape.audioUrl, tape.transcript, tape.followUp);
       puzzle.collectTape(tape.id);
       s.setActiveInteraction(null);
@@ -85,6 +87,8 @@ export function Player() {
       s.setActiveInteraction(null);
     } else if (kind === "key") {
       // Pick up the front-door key from Margaret's body location.
+      playTapePickupFeedback();
+      useFeedbackStore.getState().showToast("Key acquired", 2500);
       usePuzzleStore.getState().collectKey();
       s.setActiveInteraction(null);
     } else if (kind === "ending") {
