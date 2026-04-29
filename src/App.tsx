@@ -16,6 +16,7 @@ import { ColdOpen } from "./ui/ColdOpen";
 import { EndingSequence } from "./ui/EndingSequence";
 import { Inventory } from "./ui/Inventory";
 import { GuidanceBanner } from "./ui/GuidanceBanner";
+import { OnboardingHint } from "./ui/OnboardingHint";
 import { MuteToggle } from "./ui/MuteToggle";
 import { PickupFlash } from "./ui/PickupFlash";
 import { Toast } from "./ui/Toast";
@@ -56,6 +57,7 @@ export function App() {
           <EndingSequence />
           <Inventory />
           <GuidanceBanner />
+          <OnboardingHint />
           <LighterBattery />
           <MuteToggle />
           <PickupFlash />

@@ -223,12 +223,40 @@ export function Player() {
 
   return (
     <>
-      <PointerLockControls
-        pointerSpeed={0.4}
-        minPolarAngle={Math.PI * 0.2}
-        maxPolarAngle={Math.PI * 0.8}
-      />
+      <PointerLockControlsWithRelease />
       <Lighter />
     </>
+  );
+}
+
+/**
+ * PointerLockControls wrapper that auto-releases the lock the moment a
+ * puzzle modal opens, so the player can use the mouse to drag/click on
+ * the modal directly — no need to hit ESC first. Re-locking is left to
+ * the next user click (browser policy requires a gesture for that).
+ */
+function PointerLockControlsWithRelease() {
+  const ref = useRef<unknown>(null);
+  const openPuzzle = useGameStore((s) => s.openPuzzle);
+
+  useEffect(() => {
+    if (openPuzzle) {
+      try {
+        const c = ref.current as { unlock?: () => void } | null;
+        c?.unlock?.();
+      } catch {
+        /* noop */
+      }
+    }
+  }, [openPuzzle]);
+
+  return (
+    <PointerLockControls
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ref={ref as any}
+      pointerSpeed={0.4}
+      minPolarAngle={Math.PI * 0.2}
+      maxPolarAngle={Math.PI * 0.8}
+    />
   );
 }

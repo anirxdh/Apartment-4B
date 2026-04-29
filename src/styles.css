@@ -1169,3 +1169,65 @@ canvas {
 /* Credits use the same .cold-open-skip button as the other videos for
    a consistent bottom-right Skip across the cold-open, entry video,
    ending video, and credits roll. */
+
+/* ---------- One-shot onboarding hint ---------- */
+.onboarding-hint {
+  position: fixed;
+  top: 38%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  pointer-events: none;
+  text-align: center;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--color-bone);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.0),
+    rgba(0, 0, 0, 0.55) 35%,
+    rgba(0, 0, 0, 0.55) 65%,
+    rgba(0, 0, 0, 0.0)
+  );
+  padding: 1.4rem 2rem;
+  letter-spacing: 0.04em;
+  animation: onboardingPulse 2.6s ease-in-out infinite;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.85);
+}
+
+.onboarding-hint-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.35rem 0;
+  font-size: 0.95rem;
+}
+
+.onboarding-key {
+  display: inline-block;
+  border: 1px solid rgba(216, 210, 194, 0.55);
+  padding: 0.15rem 0.5rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: var(--color-bone);
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 2px;
+}
+
+.onboarding-text {
+  color: rgba(216, 210, 194, 0.92);
+  font-style: italic;
+}
+
+.onboarding-fuel strong {
+  color: var(--color-amber, #a0763a);
+  letter-spacing: 0.18em;
+  font-style: normal;
+  font-weight: 600;
+}
+
+@keyframes onboardingPulse {
+  0%, 100% { opacity: 0.78; }
+  50%      { opacity: 1; }
+}

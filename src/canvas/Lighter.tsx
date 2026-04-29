@@ -98,8 +98,8 @@ export function Lighter() {
         position={[0, 0, 0]}
         angle={Math.PI / 3.0}
         penumbra={0.5}
-        intensity={13.5}
-        distance={15}
+        intensity={9.45}
+        distance={10.5}
         decay={1.3}
         color="#ffb070"
         castShadow

@@ -51,14 +51,14 @@ export const PLAYER_RADIUS = 0.32;
 /* Apartment 4A (the player's apartment — wake scene)           */
 /* ============================================================ */
 
-const APT_3B_BOUNDS: AABB = {
+const APT_4A_BOUNDS: AABB = {
   minX: -4.7,
   maxX: 4.7,
   minZ: -4.7,
   maxZ: 4.7,
 };
 
-const APT_3B_OBSTACLES: AABB[] = [
+const APT_4A_OBSTACLES: AABB[] = [
   box(0, -2, 2.2, 0.95),     // couch
   box(0, -0.6, 1.0, 0.6),    // coffee table
   box(3.2, -3, 0.55, 0.55),  // end table
@@ -139,8 +139,8 @@ APT_4B_OBSTACLES.push(box(7.5, -2.4, 0.6, 0.4)); // wooden chest (foot of bed)
 
 export const SCENE_CONFIG: Record<SceneId, SceneConfig> = {
   apt3b: {
-    bounds: APT_3B_BOUNDS,
-    obstacles: APT_3B_OBSTACLES,
+    bounds: APT_4A_BOUNDS,
+    obstacles: APT_4A_OBSTACLES,
     spawn: { position: [0, 1.6, 1.5], yaw: 0 },
     triggers: [
       {
