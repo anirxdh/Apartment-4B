@@ -98,10 +98,11 @@ export function EntryVideo() {
               src: [heartbeat],
               loop: true,
               volume: 0,
+              rate: 1.2, // slightly faster — anxious tempo
               html5: true,
             });
             hb.play();
-            hb.fade(0, 0.55, 800);
+            hb.fade(0, 0.95, 800);
             heartbeatRef.current = hb;
           }
         } else if (heartbeatRef.current) {

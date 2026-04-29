@@ -9,7 +9,8 @@ import jumpscareScream from "../audio/VOXScrm-women_screaming_go_a-Elevenlabs.mp
  * Ending sequence — fires when one of two things happens:
  *
  *   - endingMode === "story" — player turned the key in the front door:
- *       outro video → jumpscare → credits → landing
+ *       JUMPSCARE → outro video → credits → landing
+ *       (jumpscare lands the moment they unlock — element of surprise.)
  *
  *   - endingMode === "death" — lighter battery hit zero in the dark:
  *       jumpscare → landing (no outro, no credits)
@@ -18,22 +19,22 @@ export function EndingSequence() {
   const endingActive = useGameStore((s) => s.endingActive);
   const endingMode = useGameStore((s) => s.endingMode);
   const goToLanding = useGameStore((s) => s.goToLanding);
-  const [phase, setPhase] = useState<"outro" | "jumpscare" | "credits">(
-    "outro",
+  const [phase, setPhase] = useState<"jumpscare" | "outro" | "credits">(
+    "jumpscare",
   );
 
-  // Reset phase whenever the ending re-activates. Death runs skip
-  // straight to the jumpscare beat.
+  // Reset phase whenever the ending re-activates. Both modes start at
+  // the jumpscare; the post-jumpscare branch differs.
   useEffect(() => {
     if (!endingActive) {
-      setPhase("outro");
+      setPhase("jumpscare");
       return;
     }
-    setPhase(endingMode === "death" ? "jumpscare" : "outro");
-  }, [endingActive, endingMode]);
+    setPhase("jumpscare");
+  }, [endingActive]);
 
-  // When we enter the jumpscare phase, fire the scream and auto-advance.
-  // Story mode → credits. Death mode → landing.
+  // Fire the scream stinger when the jumpscare phase enters and decide
+  // where to advance. Story → outro. Death → landing.
   useEffect(() => {
     if (!endingActive || phase !== "jumpscare") return;
     const scream = new Howl({
@@ -47,7 +48,7 @@ export function EndingSequence() {
       if (endingMode === "death") {
         goToLanding();
       } else {
-        setPhase("credits");
+        setPhase("outro");
       }
     }, 2400);
     return () => {
@@ -63,14 +64,6 @@ export function EndingSequence() {
 
   if (!endingActive) return null;
 
-  if (phase === "outro") {
-    return (
-      <div className="ending-overlay ending-outro">
-        <EndingVideo onComplete={() => setPhase("jumpscare")} />
-      </div>
-    );
-  }
-
   if (phase === "jumpscare") {
     return (
       <div className="ending-overlay ending-jumpscare">
@@ -80,6 +73,14 @@ export function EndingSequence() {
           alt=""
           draggable={false}
         />
+      </div>
+    );
+  }
+
+  if (phase === "outro") {
+    return (
+      <div className="ending-overlay ending-outro">
+        <EndingVideo onComplete={() => setPhase("credits")} />
       </div>
     );
   }

@@ -7,11 +7,16 @@ import { audioManager } from "../audio/AudioManager";
 
 const DOOR_SLAM_URL = "/audio/sfx/door-slam.mp3";
 const THEME_URL = "/audio/music/margaret-theme.mp3";
+const HEARTBEAT_URL = "/audio/sfx/heartbeat.mp3";
 
 /**
  * Cross-cutting side effects that fire on game-state changes:
  *   - Entering Apartment 4B → door slams + locks behind player
  *   - Tape 4 collected → Margaret's body disappears + Theme music fades in
+ *   - Player picks up the front-door key → Margaret's Theme cuts out and
+ *     a heartbeat loop kicks in, escalating in volume and tempo while
+ *     the player walks to the front door (footsteps continue from
+ *     useGameAudio; the periodic gore/scream stinger is suppressed).
  *
  * Lives outside React render to avoid coupling these triggers to any one
  * component.
@@ -75,10 +80,85 @@ export function useSceneFx(active: boolean) {
       },
     );
 
+    /* ---- Key-in-hand tension build: cut theme music, kick in
+            an escalating heartbeat loop. Continues until the
+            ending sequence fires or the hook unmounts. ---- */
+    let keyHb: Howl | null = null;
+    let keyRamp: number | undefined;
+    let lastHasKey = usePuzzleStore.getState().hasFrontDoorKey;
+    const unsubKey = usePuzzleStore.subscribe(
+      (s) => s.hasFrontDoorKey,
+      (hasKey) => {
+        if (hasKey === lastHasKey) return;
+        lastHasKey = hasKey;
+        if (!hasKey) return;
+
+        // Cut Margaret's Theme so the heartbeat lands in silence.
+        if (theme) {
+          const dying = theme;
+          theme = null;
+          try {
+            dying.fade(dying.volume(), 0, 400);
+            window.setTimeout(() => dying.unload(), 500);
+          } catch {
+            dying.unload();
+          }
+        }
+
+        // Heartbeat loop — starts moderate, ramps up over ~45s.
+        keyHb = new Howl({
+          src: [HEARTBEAT_URL],
+          loop: true,
+          volume: 0,
+          rate: 1.05,
+          html5: true,
+        });
+        keyHb.play();
+        keyHb.fade(0, 0.7, 1200);
+
+        let step = 0;
+        const TOTAL_STEPS = 30;
+        keyRamp = window.setInterval(() => {
+          if (!keyHb) {
+            window.clearInterval(keyRamp);
+            keyRamp = undefined;
+            return;
+          }
+          step += 1;
+          // Ramp volume 0.7 → ~1.0 and rate 1.05 → ~1.6 over the run.
+          const progress = Math.min(1, step / TOTAL_STEPS);
+          const nextVol = Math.min(1.0, 0.7 + 0.3 * progress);
+          const nextRate = 1.05 + 0.55 * progress;
+          try {
+            keyHb.volume(nextVol);
+            keyHb.rate(nextRate);
+          } catch {
+            /* noop */
+          }
+          if (step >= TOTAL_STEPS) {
+            window.clearInterval(keyRamp);
+            keyRamp = undefined;
+          }
+        }, 1500);
+      },
+    );
+
     return () => {
       window.clearTimeout(slamTimer);
       unsubScene();
       unsubBody();
+      unsubKey();
+      if (keyRamp) window.clearInterval(keyRamp);
+      if (keyHb) {
+        const dying = keyHb;
+        keyHb = null;
+        try {
+          dying.fade(dying.volume(), 0, 400);
+          window.setTimeout(() => dying.unload(), 500);
+        } catch {
+          dying.unload();
+        }
+      }
       if (theme) {
         try {
           theme.fade(theme.volume(), 0, 800);
