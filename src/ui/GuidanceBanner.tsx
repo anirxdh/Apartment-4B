@@ -7,7 +7,7 @@ import { usePuzzleStore } from "../state/puzzleStore";
  * a tape subtitle is active so the two text layers don't overlap.
  *
  * Phases:
- *   - apt3b              → "go check on the scream upstairs"
+ *   - apt3b              → "go check on the scream next door"
  *   - stairs             → "press E to open the door"
  *   - apt4b, no tape-1   → "something is sparkling near the kitchen counter"
  *   - apt4b, has key     → "quickly — find the front door and escape"
@@ -24,7 +24,7 @@ export function GuidanceBanner() {
 
   let text: string | null = null;
   if (scene === "apt3b") {
-    text = "A scream came from the apartment upstairs. Then silence. Go check it out.";
+    text = "A scream came from the apartment next to you. Then silence. Go check it out.";
   } else if (scene === "stairs") {
     text = "Apartment 4B is just ahead. Press [E] to open the door.";
   } else if (scene === "apt4b") {

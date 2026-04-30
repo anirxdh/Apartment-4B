@@ -10,7 +10,13 @@ import { CanvasTexture, Group, Mesh, MeshBasicMaterial } from "three";
  * All original geometry. The flame is a procedural canvas texture mapped
  * onto two billboarded planes for a soft volumetric look.
  */
-export function LighterModel({ flameVisible }: { flameVisible: boolean }) {
+export function LighterModel({
+  flameVisible,
+  showHand = true,
+}: {
+  flameVisible: boolean;
+  showHand?: boolean;
+}) {
   const flameGroup = useRef<Group>(null);
   const flameInner = useRef<Mesh>(null);
   const flameOuter = useRef<Mesh>(null);
@@ -86,7 +92,7 @@ export function LighterModel({ flameVisible }: { flameVisible: boolean }) {
       </group>
 
       {/* The player's "hand" — just a dark suggestion, no fingers */}
-      <Hand />
+      {showHand && <Hand />}
     </group>
   );
 }
