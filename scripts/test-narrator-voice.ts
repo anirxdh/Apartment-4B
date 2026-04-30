@@ -12,16 +12,19 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-const voiceId = process.env.ELEVENLABS_NARRATOR_VOICE_ID;
+const voiceIdEnv = process.env.ELEVENLABS_NARRATOR_VOICE_ID;
 
 if (!apiKey) {
   console.error("ELEVENLABS_API_KEY missing in .env");
   process.exit(1);
 }
-if (!voiceId) {
+if (!voiceIdEnv) {
   console.error("ELEVENLABS_NARRATOR_VOICE_ID missing in .env");
   process.exit(1);
 }
+// Non-null narrowing doesn't carry into the async closure below, so
+// re-bind to a `string`-typed local after the env checks.
+const voiceId: string = voiceIdEnv;
 
 const client = new ElevenLabsClient({ apiKey });
 
