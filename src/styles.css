@@ -42,18 +42,15 @@ canvas {
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
-  background: radial-gradient(ellipse at center, #0a0a0a 0%, #000 100%);
+  background: #000;
   z-index: 100;
   user-select: none;
-  /* Custom cursor — processed lighter PNG (transparent bg).
-     Original art credit in CREDITS.md. */
-  cursor: url("/lighter-cursor.png") 32 8, pointer;
+  cursor: default;
 }
 
-.start-screen *,
-.start-screen button {
-  /* Inherit the lighter cursor everywhere — including over the button */
-  cursor: inherit;
+.start-screen .hold-cta,
+.start-screen .hold-cta * {
+  cursor: pointer;
 }
 
 .start-bg-video {
@@ -66,13 +63,56 @@ canvas {
   pointer-events: none;
 }
 
-.start-bg-darken {
+/* Black overlay with a circular cutout following the cursor.
+   The mask gradient is fully transparent (= cuts away the black) inside
+   the inner radius and fully opaque (= keeps the black) outside the
+   outer radius, with a soft falloff between them. */
+.start-bg-spotlight {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.96) 100%);
+  background: #000;
   z-index: 1;
   pointer-events: none;
+  mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    transparent 0,
+    transparent 90px,
+    rgba(0, 0, 0, 0.6) 160px,
+    #000 230px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    transparent 0,
+    transparent 90px,
+    rgba(0, 0, 0, 0.6) 160px,
+    #000 230px
+  );
+}
+
+/* The 3D lighter cursor — fixed to the viewport, transformed to the
+   mouse coordinates each frame via inline style. translate3d hardware-
+   accelerates the move; the negative offsets center the lighter just
+   below+left of the actual pointer hotspot. */
+.lighter-cursor-3d {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 110px;
+  height: 110px;
+  /* Center the lighter on the cursor so the flame lines up with the
+     spotlight cone. */
+  margin-left: -55px;
+  margin-top: -55px;
+  pointer-events: none;
+  z-index: 1000;
+  will-change: transform;
+}
+
+.lighter-cursor-3d > div,
+.lighter-cursor-3d canvas {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
 }
 
 /* Make sure all the actual UI sits above the video + darken layer */
@@ -211,6 +251,30 @@ canvas {
 
 .start-screen .hold-cta:hover {
   border-color: var(--color-amber);
+}
+
+/* Pressed state — fires while the user is holding the button down.
+   Brightness dip + inner shadow read as a physical press without
+   shrinking the button itself, so the cursor never falls outside the
+   hit area mid-hold. The label inside scales for a subtle compression
+   effect. */
+.start-screen .hold-cta[data-holding="true"] {
+  filter: brightness(0.92);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: filter 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+
+.start-screen .hold-cta[data-holding="true"] .cta-label {
+  transform: scale(0.97);
+  display: inline-block;
+}
+
+.start-screen .hold-cta .cta-label {
+  transition: transform 0.12s ease-out;
+}
+
+.start-screen .hold-cta[data-holding="false"] {
+  transition: filter 0.18s ease-out, box-shadow 0.18s ease-out;
 }
 
 .start-screen .cta-pre {
@@ -1192,6 +1256,11 @@ canvas {
   letter-spacing: 0.04em;
   animation: onboardingPulse 2.6s ease-in-out infinite;
   text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.85);
+}
+
+/* FUEL hint sits near the top so the ↑ arrow lines up with the meter. */
+.onboarding-hint.onboarding-hint-fuel {
+  top: 4.5rem;
 }
 
 .onboarding-hint-row {

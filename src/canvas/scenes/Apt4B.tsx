@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { CanvasTexture, RepeatWrapping, Group } from "three";
 import { useFrame } from "@react-three/fiber";
 import { TapeItem } from "../TapeItem";
+import { WallLogo } from "../WallLogo";
 import { usePuzzleStore } from "../../state/puzzleStore";
 
 /**
@@ -118,6 +119,14 @@ export function Apt4B() {
       <PolaroidWall position={[4.92, 1.7, 1.5]} />
       <ChestFreezer position={[-3.0, 0.4, -4.3]} />
       <FromHellLetter position={[2.5, 0.46, 2]} />
+
+      {/* ElevenLabs sponsor logo on the bedroom's far east wall. */}
+      <WallLogo
+        src="/11labs.png"
+        position={[8.99, 1.65, 0]}
+        rotation={[0, -Math.PI / 2, 0]}
+        size={[0.6, 0.25]}
+      />
 
       {/* Closet / wardrobe — east wall, the place Margaret mentions in Tape 4 */}
       <Closet position={[4.5, 1.05, -2]} />

@@ -83,10 +83,13 @@ export const useGameStore = create<GameState>()(
     lighterBattery: 1.0,
     setPhase: (phase) => set({ phase }),
     start: () =>
+      // Lighter starts OFF on the first run so the onboarding hint can teach
+      // the F key. Subsequent loops (restart / incrementLoop) ignite it
+      // automatically since the player has already learned.
       set({
         started: true,
         phase: "wake",
-        lighterOn: true,
+        lighterOn: false,
         scene: "apt3b",
       }),
     pause: () => set({ paused: true, moving: false }),

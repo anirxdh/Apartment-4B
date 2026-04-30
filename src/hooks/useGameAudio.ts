@@ -39,7 +39,7 @@ export function useGameAudio(active: boolean) {
     useAudioStore
       .getState()
       .setSubtitle(
-        "A scream came from the apartment upstairs. Then silence. Go check it out.",
+        "A scream came from the apartment next to you. Then silence. Go check it out.",
       );
     const promptClearTimer = window.setTimeout(
       () => useAudioStore.getState().setSubtitle(null),

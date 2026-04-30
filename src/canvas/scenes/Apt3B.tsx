@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Mesh, RepeatWrapping, CanvasTexture, MeshStandardMaterial } from "three";
+import { WallLogo } from "../WallLogo";
 
 /**
  * Apartment 4A — the player's own apartment.
@@ -24,7 +25,13 @@ import { Mesh, RepeatWrapping, CanvasTexture, MeshStandardMaterial } from "three
  *                                  [TV ON STAND]
  *                                                                (south)
  */
-export function Apt3B() {
+export function Apt3B({ dim = false }: { dim?: boolean } = {}) {
+  // `dim` mode is used by the landing-page canvas: ambient + fill lights
+  // drop low so the lighter cone is the dominant reveal — but not so low
+  // that the room reads as a black void before the cone sweeps in.
+  const ambientI = dim ? 0.18 : 0.18;
+  const moonI = dim ? 0.3 : 0.35;
+  const lampI = dim ? 0 : 0.4;
   return (
     <group>
       {/* Floor — wood plank texture */}
@@ -34,18 +41,18 @@ export function Apt3B() {
       <Walls />
 
       {/* Lighting fill */}
-      <ambientLight intensity={0.18} color="#3a4250" />
+      <ambientLight intensity={ambientI} color="#3a4250" />
       {/* Cold moonlight pouring through the window */}
       <directionalLight
         position={[5.5, 4, 0]}
-        intensity={0.35}
+        intensity={moonI}
         color="#7088a0"
         castShadow={false}
       />
       {/* Subtle warm bounce from the lamp area */}
       <pointLight
         position={[3.2, 1.0, -3.2]}
-        intensity={0.4}
+        intensity={lampI}
         distance={3}
         color="#a0763a"
         castShadow={false}
@@ -58,6 +65,14 @@ export function Apt3B() {
       <EndTable position={[3.2, 0.4, -3]} />
       <TableLamp position={[3.2, 0.85, -3]} />
       <TVStand position={[0, 0.3, 3.2]} />
+      {/* Zed sponsor logo on the south wall behind the TV. */}
+      <WallLogo
+        src="/Zed.png"
+        position={[0, 1.85, 4.99]}
+        rotation={[0, Math.PI, 0]}
+        size={[0.7, 0.35]}
+        mirrorTextureX
+      />
       <Bookshelf position={[-4.5, 1.1, -3]} />
       <Houseplant position={[4.4, 0.5, 2.5]} />
       <DiningTable position={[-3, 0.4, 1.2]} />
